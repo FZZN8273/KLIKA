@@ -1,6 +1,5 @@
 // answers-and-assets.js — khusus konten & nama file aset asli di repo KLIKA
 // (Logika penyimpanan jawaban & server ada di message.js agar tidak bentrok)
-
 const AUDIO_FILES = {
   bgmCalm: "pianotenang.mp3",
   bgmParty: "7-Дискотека Авария - Новогодняя.mp3",
@@ -31,7 +30,13 @@ const MEDIA = {
   time_pixel: "IMG-20261230-WA6555.jpg",
   room_2010: "IMG-20261230-WA9877.jpg",
   room_2010_alt: "IMG-20261230-WA9508.jpg",
-  slide_safe: "" // opsional
+  slide_safe: "",
+  // Aset baru:
+  papez_formula: "IMG_20261231_022538_668.jpg",
+  cracked_ice: "IMG_20261231_022527_933.jpg",
+  winter_park_vid: "video_1.mp4",
+  neva_towers_vid: "video_2.mp4",
+  trip_grid_new: "Screenshot_20261231-022453.jpg"
 };
 
 const KSENIA_MESSAGES = [
@@ -115,8 +120,9 @@ const CHAPTERS = [
         type: "card",
         section: "assets",
         id: "neva_video",
-        mediaType: "video",
-        file: MEDIA.neva_video,
+        mediaType: "gallery",
+        files: [MEDIA.neva_video, MEDIA.cracked_ice],
+        fileLabels: ["Нева", "Лёд"],
         fallbackEmoji: "🌉❄️",
         mutedDefault: false,
         bgmMode: "calm",
@@ -155,8 +161,9 @@ const CHAPTERS = [
         type: "card",
         section: "assets",
         id: "gum_rink",
-        mediaType: "video",
-        file: MEDIA.gum_rink,
+        mediaType: "gallery",
+        files: [MEDIA.gum_rink, MEDIA.winter_park_vid, MEDIA.neva_towers_vid],
+        fileLabels: ["ГУМ-Каток", "Парк", "Набережная"],
         fallbackEmoji: "⛸️✨",
         mutedDefault: true,
         bgmMode: "party",
@@ -263,8 +270,8 @@ const CHAPTERS = [
         section: "assets",
         id: "ig_travel_grid",
         mediaType: "gallery",
-        files: [MEDIA.travel_1, MEDIA.travel_2],
-        fileLabels: ["Кадры 1", "Кадры 2"],
+        files: [MEDIA.travel_1, MEDIA.travel_2, MEDIA.trip_grid_new],
+        fileLabels: ["Кадры 1", "Кадры 2", "Кадры 3"],
         fallbackEmoji: "🏔️🧭",
         bgmMode: "calm",
         skyMode: "sunset",
@@ -313,22 +320,41 @@ const CHAPTERS = [
       {
         type: "card",
         section: "whatif",
-        id: "mem_roadtrip_python",
+        id: "whatif_gentle_pace",
         mediaType: "sticker",
-        sticker: "🚗🐍",
-        stickerSub: "602 км до Джокьякарты",
+        sticker: "🌿🤍",
+        stickerSub: "В своём темпе",
+        bgmMode: "calm",
+        skyMode: "twilight",
+        title: "Без спешки и давления",
+        captionRu: "Спасибо, что поделилась тем, что было для тебя важным. Ты не обязана всё тянуть в одиночку или соответствовать чьему-то чужому темпу — пусть рядом будет побольше спокойствия и бережного отношения к себе.",
+        questionRu: "Что сейчас помогает тебе чувствовать себя чуть спокойнее в обычные дни?",
+        options: [
+          { label: "Тишина, отдых и свой ритм", reply: "Беречь свой ритм — это очень важно." },
+          { label: "Поддержка рядом без лишнего шума", reply: "Всегда рад быть рядом, когда хочется поговорить." },
+          { label: "Маленькие радости и любимые дела", reply: "Иногда даже одна небольшая радость согревает." },
+          { label: "Пока просто хочется передохнуть", reply: "Тоже отличный вариант — без всякой спешки." }
+        ],
+        allowCustomText: true
+      },
+      {
+        type: "card",
+        section: "assets",
+        id: "papez_formula",
+        mediaType: "image",
+        file: MEDIA.papez_formula,
+        fallbackEmoji: "📘✍️",
         bgmMode: "party",
         skyMode: "festive",
-        title: "Дорога и питон",
-        captionRu: "Та самая дорога на Ид и питон под капотом в Семаранге.",
-        questionRu: "Если бы ты сидела со мной в машине в той поездке — как бы отреагировала?",
+        title: "У (Padez 2) есть (Padez 1)",
+        captionRu: "Та самая шпаргалка по падежам, которая помогала разобраться, у кого что есть и чего нет.",
+        questionRu: "Падежи всё ещё держат нас в тонусе? :D",
         options: [
-          { label: "Выбежала бы быстрее всех :D", reply: "Я бы тоже, если честно)" },
-          { label: "Сняла бы видео в тг-канал!", reply: "Точно набрало бы больше всех просмотров)" },
-          { label: "Спокойно смотрела бы в окно", reply: "Уважение за стальные нервы!" },
-          { label: "Правда забыла про питона — расскажи заново!", reply: "Без проблем, история до сих пор как кино." }
+          { label: "Да, без формул никуда!", reply: "Классика — формула спасает в любой непонятной ситуации)" },
+          { label: "Уже почти на автомате", reply: "Уважение! Мне до автомата ещё далеко :D" },
+          { label: "Главное — смысл понятен", reply: "Согласен, смысл всегда важнее." }
         ],
-        allowCustomText: false
+        allowCustomText: true
       },
       {
         type: "card",
