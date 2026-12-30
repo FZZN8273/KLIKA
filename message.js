@@ -1,5 +1,5 @@
-// message.js — simpan jawaban, jam, info perangkat dasar, dan kirim JSON ke server Node.js
-const SERVER_API_URL = "http://localhost:3000/api/messages"; // ganti ke URL HTTPS server kamu
+// message.js — khusus logika jawaban, pesan akhir, jam, info perangkat, dan kirim JSON ke server Node.js
+const SERVER_API_URL = ""; // isi mis. "https://server-kamu.com/api/messages" setelah server Node.js online
 const STORAGE_KEY = "ksenia_ny2027_answers_v4";
 
 function createSessionId() {
@@ -158,7 +158,8 @@ function buildSummaryText() {
 }
 
 async function sendAnswersToServer() {
-  if (!SERVER_API_URL) {
+  const endpoint = typeof SERVER_API_URL === "string" ? SERVER_API_URL.trim() : "";
+  if (!endpoint) {
     return { ok: false, error: "Server URL belum diatur" };
   }
   touchMeta();
@@ -173,7 +174,7 @@ async function sendAnswersToServer() {
   const timeout = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const res = await fetch(SERVER_API_URL, {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
