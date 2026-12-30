@@ -44,6 +44,83 @@
 
     input, textarea, .summary-pre, .letter-body, .ksenia-wall { user-select: text; }
 
+    /* PRELOAD OVERLAY */
+    .preload-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #14182B;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .preload-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #pixel-bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .preload-box {
+      position: relative;
+      z-index: 2;
+      width: min(460px, 100%);
+      background: rgba(255, 248, 231, 0.94);
+      border: 4px solid var(--ink);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+    }
+    .preload-title {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+    .preload-quote {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-style: italic;
+      color: #362E54;
+      transition: opacity 0.28s ease;
+    }
+    .preload-bar-wrap {
+      width: 100%;
+      height: 16px;
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .preload-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint), var(--yellow));
+      transition: width 0.2s ease;
+    }
+    .preload-meta {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #463C66;
+    }
+    .preload-skip {
+      margin-top: 14px;
+    }
+
     #sky-canvas {
       position: fixed;
       inset: 0;
@@ -163,7 +240,7 @@
     .nb-btn.sky { background: var(--sky); }
     .nb-btn.compact { min-height: 36px; padding: 6px 12px; font-size: 0.84rem; }
 
-    /* WAITING DOCK (di area tanah gelap bawah siluet, tidak menutupi sunrise/2027) */
+    /* WAITING DOCK */
     .waiting-wrap {
       flex: 1;
       display: flex;
@@ -389,7 +466,7 @@
     }
     .voice-title { font-weight: 800; font-size: 0.92rem; }
 
-    /* CARD GRID */
+    /* CARD GRID & AUTO-FIT MEDIA FRAME */
     .card-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -413,39 +490,42 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      width: 100%;
       animation: fadeUp 0.28s ease;
     }
 
     .media-box {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 430px;
-      background: var(--paper-dark);
-      border: 3px solid var(--ink);
-      border-radius: 10px;
-      overflow: hidden;
+      background: transparent;
+      border: none;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .media-box img, .media-box video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .media-box img,
+    .media-box video {
       display: block;
-      transition: transform 0.25s ease;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(65dvh, 520px);
+      border: 3px solid var(--ink);
+      border-radius: 10px;
     }
 
-    .media-box img.crop-tg-top { object-position: center 48%; transform: scale(1.24); }
-    .media-box img.crop-side-bars { object-position: center center; transform: scale(1.26); }
-    .media-box img.crop-ig-slide { object-position: center 46%; transform: scale(1.16); }
-
-    .media-box.full-view img {
-      object-fit: contain !important;
-      transform: none !important;
+    .media-box video {
       background: var(--paper-dark);
+    }
+
+    .media-box.is-fallback {
+      aspect-ratio: 4 / 3;
+      max-height: 360px;
+      background: var(--paper-dark);
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
     }
 
     .sticker-stage {
@@ -711,6 +791,20 @@
   </style>
 </head>
 <body>
+  <div id="preload-screen" class="preload-screen" role="status" aria-live="polite">
+    <canvas id="pixel-bg-canvas" aria-hidden="true"></canvas>
+    <div class="preload-box">
+      <div class="sticker-badge">2026 → 2027</div>
+      <h2 class="preload-title">Готовлю открытку...</h2>
+      <p id="preload-quote" class="preload-quote">«Have a great day»</p>
+      <div class="preload-bar-wrap">
+        <div id="preload-bar-fill" class="preload-bar-fill"></div>
+      </div>
+      <div id="preload-meta" class="preload-meta">0% · Загружаю фото и видео</div>
+      <button id="preload-skip" type="button" class="nb-btn compact preload-skip">Пропустить загрузку →</button>
+    </div>
+  </div>
+
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
   <div id="card-scrim" class="card-scrim"></div>
 
@@ -737,8 +831,8 @@
     </footer>
   </div>
 
-  <script src="answers-and-assets.js?v=2"></script>
-  <script src="message.js?v=2"></script>
+  <script src="answers-and-assets.js?v=3"></script>
+  <script src="message.js?v=3"></script>
   <script>
     const safeSrc = (path) => (path ? encodeURI(path) : "");
 
@@ -895,7 +989,7 @@
     }
 
     // ======================================================
-    // 2. SUNRISE HALFTONE MOSAIC SCENE (top scene only, no code panel)
+    // 2. SUNRISE HALFTONE MOSAIC SCENE
     // ======================================================
     const canvas = document.getElementById("sky-canvas");
     const ctx = canvas.getContext("2d");
@@ -910,7 +1004,7 @@
     let sceneStart = performance.now();
     let enteredCard = false;
     let waitingMinimized = false;
-    let cardBgMode = "sunrise"; // twilight | sunrise | sunset | festive
+    let cardBgMode = "sunrise";
     let fireworkCount = 0;
 
     let patLight = null;
@@ -1448,7 +1542,7 @@
 
     window.addEventListener("resize", initCanvas);
     window.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button, input, textarea, video, a, .panel, .polaroid, .voice-banner, .chapter-nav, .top-controls, .waiting-dock")) return;
+      if (e.target.closest("button, input, textarea, video, a, .panel, .polaroid, .voice-banner, .chapter-nav, .top-controls, .waiting-dock, .preload-screen")) return;
       const rect = canvas.getBoundingClientRect();
       const sx = (e.clientX - rect.left) * (cw / rect.width);
       const sy = (e.clientY - rect.top) * (ch / rect.height);
@@ -1618,6 +1712,7 @@
 
     function makeCozyFallback(box, emoji, label) {
       box.innerHTML = "";
+      box.classList.add("is-fallback");
       const st = document.createElement("div");
       st.className = "sticker-stage";
       const em = document.createElement("div");
@@ -1629,18 +1724,6 @@
       st.appendChild(em);
       st.appendChild(cap);
       box.appendChild(st);
-    }
-
-    function attachZoomToggle(tools, box, startsFull) {
-      const zoomBtn = document.createElement("button");
-      zoomBtn.type = "button";
-      zoomBtn.className = "mini-btn";
-      zoomBtn.textContent = startsFull ? "Ближе" : "Целиком";
-      zoomBtn.addEventListener("click", () => {
-        const full = box.classList.toggle("full-view");
-        zoomBtn.textContent = full ? "Ближе" : "Целиком";
-      });
-      tools.appendChild(zoomBtn);
     }
 
     function buildMediaBox(step) {
@@ -1659,19 +1742,14 @@
         if (!step.file) {
           makeCozyFallback(box, step.fallbackEmoji, step.title);
         } else {
+          box.classList.remove("is-fallback");
           const img = document.createElement("img");
           img.loading = "lazy";
           img.decoding = "async";
           img.src = safeSrc(step.file);
           img.alt = step.title;
-          if (step.cropMode === "tg-top") img.classList.add("crop-tg-top");
-          if (step.cropMode === "side-bars") img.classList.add("crop-side-bars");
-          if (step.cropMode === "ig-slide") img.classList.add("crop-ig-slide");
-          const startsFull = step.fitMode === "contain";
-          if (startsFull) box.classList.add("full-view");
           img.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
           box.appendChild(img);
-          attachZoomToggle(tools, box, startsFull);
         }
       } else if (step.mediaType === "gallery") {
         const validFiles = (step.files || [])
@@ -1681,15 +1759,14 @@
         if (!validFiles.length) {
           makeCozyFallback(box, step.fallbackEmoji, step.title);
         } else {
-          box.classList.add("full-view");
           const renderGalImg = (file) => {
             box.innerHTML = "";
+            box.classList.remove("is-fallback");
             const img = document.createElement("img");
             img.loading = "lazy";
             img.decoding = "async";
             img.src = safeSrc(file);
             img.alt = step.title;
-            img.style.objectFit = "contain";
             img.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
             box.appendChild(img);
           };
@@ -1715,6 +1792,7 @@
         if (!step.file) {
           makeCozyFallback(box, step.fallbackEmoji, step.title);
         } else {
+          box.classList.remove("is-fallback");
           const video = document.createElement("video");
           video.src = safeSrc(step.file);
           video.controls = true;
@@ -2068,7 +2146,6 @@
       const toast = document.createElement("div");
       toast.style.minHeight = "28px";
 
-      // Tombol kirim otomatis ke Node.js muncul kalau SERVER_API_URL di message.js sudah diisi
       if (typeof SERVER_API_URL === "string" && SERVER_API_URL.trim()) {
         const sendBtn = document.createElement("button");
         sendBtn.type = "button";
@@ -2199,6 +2276,186 @@
       else view = renderSummary();
       stage.appendChild(view);
     }
+
+    // ======================================================
+    // 4. PRELOAD ASET + KUTIPAN CHAT + PIXEL ART COZY CANVAS
+    // ======================================================
+    const CHAT_LOADING_QUOTES = [
+      "«Have a great day»",
+      "«Nerd and nerdy nerd» vs «два берега, одна река»",
+      "«Enjoy daily life»",
+      "«feeds» вместо ленточки 27 января)",
+      "«Я не эксперт :(» — про каток",
+      "«Меня чуть инфаркт не хватил с твоими смайликами, Фаузан)»",
+      "«Never give up your values»",
+      "«Your character is rock solid»",
+      "«Битва за такджил» и Прощёное воскресенье",
+      "«ein / einen», «дОма / домА» и падежи..."
+    ];
+
+    (function initPreloader() {
+      const screen = document.getElementById("preload-screen");
+      const barFill = document.getElementById("preload-bar-fill");
+      const metaEl = document.getElementById("preload-meta");
+      const quoteEl = document.getElementById("preload-quote");
+      const skipBtn = document.getElementById("preload-skip");
+      const pxCanvas = document.getElementById("pixel-bg-canvas");
+      const pctx = pxCanvas.getContext("2d");
+
+      let pw = 160, ph = 90, pxRaf = null, active = true;
+      const flakes = Array.from({ length: 42 }, () => ({
+        x: Math.random() * pw,
+        y: Math.random() * ph,
+        s: 0.14 + Math.random() * 0.28,
+        drift: (Math.random() - 0.5) * 0.12
+      }));
+      const pxStars = Array.from({ length: 28 }, () => ({
+        x: Math.floor(Math.random() * pw),
+        y: Math.floor(Math.random() * (ph * 0.58)),
+        p: Math.random() * Math.PI * 2
+      }));
+
+      function resizePx() {
+        const ratio = window.innerWidth / Math.max(1, window.innerHeight);
+        ph = 96;
+        pw = Math.max(96, Math.round(ph * ratio));
+        pxCanvas.width = pw;
+        pxCanvas.height = ph;
+      }
+
+      function drawPixelTree(x, y, h, color) {
+        pctx.fillStyle = "#3B2820";
+        pctx.fillRect(x, y, 2, 4);
+        pctx.fillStyle = color;
+        for (let i = 0; i < h; i++) {
+          const w = Math.max(1, Math.floor((h - i) * 0.65));
+          pctx.fillRect(x + 1 - Math.floor(w / 2), y - 2 - i * 2, w, 2);
+        }
+      }
+
+      function drawPixelBg(now) {
+        if (!active) return;
+        const party = currentBgmMode === "party";
+        pctx.fillStyle = party ? "#2D1E3E" : "#141A33";
+        pctx.fillRect(0, 0, pw, ph);
+        pctx.fillStyle = party ? "#462A5A" : "#1E2749";
+        pctx.fillRect(0, Math.floor(ph * 0.35), pw, Math.floor(ph * 0.4));
+
+        pxStars.forEach((st, i) => {
+          const blink = Math.sin(now * 0.004 + st.p) > 0;
+          if (!blink) return;
+          pctx.fillStyle = party
+            ? ["#FFD166", "#FF9EAA", "#72D6C9"][i % 3]
+            : "#FFF6D6";
+          pctx.fillRect(st.x, st.y, 1, 1);
+        });
+
+        pctx.fillStyle = "#FFE9A8";
+        pctx.fillRect(pw - 22, 10, 8, 8);
+        pctx.fillStyle = party ? "#2D1E3E" : "#141A33";
+        pctx.fillRect(pw - 18, 10, 4, 4);
+
+        const groundY = Math.floor(ph * 0.74);
+        pctx.fillStyle = party ? "#3C3559" : "#283459";
+        pctx.fillRect(0, groundY, pw, ph - groundY);
+        pctx.fillStyle = party ? "#615887" : "#445480";
+        pctx.fillRect(0, groundY, pw, 2);
+
+        const treeColor = party ? "#2E6F65" : "#1F4F4A";
+        drawPixelTree(12, groundY - 1, 7, treeColor);
+        drawPixelTree(24, groundY - 1, 5, treeColor);
+        drawPixelTree(pw - 18, groundY - 1, 7, treeColor);
+
+        const hx = Math.floor(pw * 0.5) - 10;
+        const hy = groundY - 12;
+        pctx.fillStyle = "#3E2D2C";
+        pctx.fillRect(hx, hy, 20, 12);
+        pctx.fillStyle = "#261B22";
+        pctx.fillRect(hx - 2, hy - 3, 24, 4);
+        pctx.fillStyle = "#FFD166";
+        pctx.fillRect(hx + 3, hy + 4, 4, 4);
+        pctx.fillRect(hx + 13, hy + 4, 4, 4);
+
+        flakes.forEach((f, idx) => {
+          f.y += f.s;
+          f.x += f.drift;
+          if (f.y > ph) { f.y = -2; f.x = Math.random() * pw; }
+          if (f.x < 0) f.x = pw;
+          if (f.x > pw) f.x = 0;
+          pctx.fillStyle = party
+            ? ["#FFD166", "#FF9EAA", "#72D6C9", "#FFF8E7"][idx % 4]
+            : "#EAF4FF";
+          pctx.fillRect(Math.floor(f.x), Math.floor(f.y), 1, 1);
+        });
+
+        pxRaf = requestAnimationFrame(drawPixelBg);
+      }
+
+      resizePx();
+      window.addEventListener("resize", resizePx);
+      pxRaf = requestAnimationFrame(drawPixelBg);
+
+      let qIdx = 0;
+      quoteEl.textContent = CHAT_LOADING_QUOTES[0];
+      const quoteTimer = setInterval(() => {
+        qIdx = (qIdx + 1) % CHAT_LOADING_QUOTES.length;
+        quoteEl.style.opacity = "0";
+        setTimeout(() => {
+          quoteEl.textContent = CHAT_LOADING_QUOTES[qIdx];
+          quoteEl.style.opacity = "1";
+        }, 250);
+      }, 3000);
+
+      const urls = Object.values(MEDIA || {})
+        .filter((v) => typeof v === "string" && v.trim() !== "")
+        .filter((v, i, arr) => arr.indexOf(v) === i);
+
+      let done = 0;
+      let finished = false;
+
+      function closePreloader() {
+        if (finished) return;
+        finished = true;
+        active = false;
+        clearInterval(quoteTimer);
+        if (pxRaf) cancelAnimationFrame(pxRaf);
+        window.removeEventListener("resize", resizePx);
+        screen.classList.add("hidden");
+        setTimeout(() => screen.remove(), 500);
+      }
+
+      function markDone() {
+        done += 1;
+        const pct = urls.length ? Math.round((done / urls.length) * 100) : 100;
+        barFill.style.width = `${pct}%`;
+        metaEl.textContent = `${pct}% · ${done} / ${urls.length}`;
+        if (done >= urls.length) setTimeout(closePreloader, 350);
+      }
+
+      skipBtn.addEventListener("click", closePreloader);
+
+      if (!urls.length) {
+        barFill.style.width = "100%";
+        metaEl.textContent = "100%";
+        setTimeout(closePreloader, 400);
+        return;
+      }
+
+      urls.forEach((file) => {
+        const isVideo = /\.(mp4|mov|webm)$/i.test(file);
+        if (isVideo) {
+          fetch(safeSrc(file))
+            .then((r) => (r.ok ? r.blob() : null))
+            .catch(() => null)
+            .finally(markDone);
+        } else {
+          const img = new Image();
+          img.onload = markDone;
+          img.onerror = markDone;
+          img.src = safeSrc(file);
+        }
+      });
+    })();
 
     document.getElementById("sound-toggle").addEventListener("click", toggleSound);
     renderWaiting();
