@@ -3,7 +3,7 @@
 
 const AUDIO_FILES = {
   bgmCalm: "pianotenang.mp3",
-  bgmParty: "7-Дискотека Авария - Новогодняя.mp3", // cek ujung nama file di GitHub
+  bgmParty: "7-Дискотека Авария - Новогодняя.mp3",
   voices: {
     opening: "opening.opus",
     ch1_2026: "babak1.opus",
@@ -14,37 +14,26 @@ const AUDIO_FILES = {
   }
 };
 
-// Tempel nama panjang asli dari GitHub di bagian yang masih ""
-// (Kalau dibiarkan "", kartu otomatis tampil rapi pakai emoji fallback tanpa error 404)
-// Kandidat foto di repo KLIKA:
-// - IMG-20261230-WA6555.jpg | IMG-20261230-WA9508.jpg | IMG-20261230-WA9877.jpg
-// - IMG_20261230_163335_413.jpg | IMG_20261230_165625_149.jpg
-// - IMG_20261230_172035_244.jpg | IMG_20261230_172035_694.jpg | IMG_20261230_172035_774.jpg
-// - IMG_20261230_172035_869.jpg | IMG_20261230_172035_945.jpg | IMG_20261230_172035_982.jpg
-// - IMG_20261230_172036_038.jpg | IMG_20261230_172036_120.jpg | IMG_20261230_172036_132.jpg
-// - IMG_20261230_172036_229.jpg
-// - Screenshot_20261230-163434.jpg | Screenshot_20261230-164445.jpg
 const MEDIA = {
-  leningrad_ribbon: "",                          // pita 27 Jan (hijau-kuning)
-  neva_video: "VID_20261230_163523_691.mp4.mov", // cek ujungnya: .mp4 atau .mp4.mov
-  snow_dog: "",                                  // anjing salju kalung hijau
-  gum_rink: "VID_20261230_163346_031.mp4.mov",   // cek ujungnya: .mp4 atau .mp4.mov
-  tele_1: "Screenshot_20261230-172054.jpg",      // arsip Telegram 17:20
-  tele_2: "Screenshot_20261230-172101.jpg",      // arsip Telegram 17:21
-  aurora_collage: "",                            // kolase 6 foto aurora
-  mosque_values: "",                             // masjid "NEVER GIVE UP YOUR VALUES"
-  rocks_strength: "",                            // kolase 7 foto "YOUR CHARACTER IS ROCK SOLID"
-  rocks_dontgiveup: "",                          // opsional: batu "DON'T GIVE UP EVEN IF THE WORLD FALLING APART"
-  travel_1: "Screenshot_20261230-135954.jpg",    // grid IG klika1404 13:59
-  travel_2: "",                                  // pilih salah satu: Screenshot_20261230-140105.jpg / -140136.jpg / -140142.jpg / -140154.jpg
-  meme_taxi: "",                                 // salin nama lengkap "Mommmmmmmmm , call a ta..." (ada spasi sebelum koma)
-  time_pixel: "",                                // kolase hati "СО ВРЕМЕНЕМ" 2010 -> 2024 -> 2026
-  room_2010: "",                                 // kamar kayu pixel "In the beginning... 2010"
-  room_2010_alt: "",                             // opsional: wallpaper bunga "In the beginning... 2010"
-  slide_safe: ""                                 // opsional: slide "Нас перестанут обижать? — Да!"
+  leningrad_ribbon: "IMG_20261231_010215_201.jpg",
+  neva_video: "VID_20261230_163523_691.mp4.mov",
+  snow_dog: "IMG_20261230_163335_413.jpg",
+  gum_rink: "VID_20261230_163346_031.mp4.mov",
+  tele_1: "Screenshot_20261230-172054.jpg",
+  tele_2: "Screenshot_20261230-172101.jpg",
+  aurora_collage: "IMG_20261230_172036_120.jpg",
+  mosque_values: "IMG_20261231_010442_324.jpg",
+  rocks_strength: "IMG_20261231_010532_243.jpg",
+  rocks_dontgiveup: "IMG_20261231_010457_115.jpg",
+  travel_1: "Screenshot_20261230-135954.jpg",
+  travel_2: "Screenshot_20261230-140105.jpg",
+  meme_taxi: "Mommmmmmmmmm , call a taxi 🤣🤣🤣 - Meme GOD (720p, h264).mp4",
+  time_pixel: "IMG-20261230-WA6555.jpg",
+  room_2010: "IMG-20261230-WA9877.jpg",
+  room_2010_alt: "IMG-20261230-WA9508.jpg",
+  slide_safe: "" // opsional
 };
 
-// Arsip pesan & kutipan yang pernah dikirim Ksenia (muncul di kartu & dinding kutipan di surat)
 const KSENIA_MESSAGES = [
   { id: "values", source: "Фото с мечетью", text: "Never give up your values", showInWall: true },
   { id: "rock_solid", source: "Коллаж со скалами", text: "Your character is rock solid", showInWall: true },
@@ -66,7 +55,6 @@ const WAITING_SCREEN = {
   reopenBtn: "Открыть открытку →"
 };
 
-// Jika dikirim lewat tengah malam 1 Jan 2027, ubah subtitle menjadi "С Новым 2027 годом!"
 const LETTER_DATA = {
   title: "Привет, Ксюша!",
   subtitle: "С наступающим Новым 2027 годом!",
@@ -150,7 +138,6 @@ const CHAPTERS = [
         id: "snow_dog",
         mediaType: "image",
         file: MEDIA.snow_dog,
-        fitMode: "contain",
         fallbackEmoji: "🐕💚",
         bgmMode: "calm",
         skyMode: "twilight",
@@ -213,7 +200,6 @@ const CHAPTERS = [
         id: "aurora_collage",
         mediaType: "image",
         file: MEDIA.aurora_collage,
-        fitMode: "contain",
         fallbackEmoji: "🌌💚",
         bgmMode: "calm",
         skyMode: "twilight",
@@ -234,7 +220,6 @@ const CHAPTERS = [
         id: "mosque_values",
         mediaType: "image",
         file: MEDIA.mosque_values,
-        fitMode: "contain",
         fallbackEmoji: "🕌✨",
         bgmMode: "calm",
         skyMode: "twilight",
@@ -258,7 +243,6 @@ const CHAPTERS = [
         mediaType: "gallery",
         files: [MEDIA.rocks_strength, MEDIA.rocks_dontgiveup],
         fileLabels: ["Rock solid", "Don't give up"],
-        fitMode: "contain",
         fallbackEmoji: "🪨🌅",
         bgmMode: "calm",
         skyMode: "twilight",
@@ -553,7 +537,7 @@ const CHAPTERS = [
         mediaType: "video",
         file: MEDIA.meme_taxi,
         fallbackEmoji: "🚕😄",
-        startAtSeconds: 6,
+        startAtSeconds: 6.5,
         mutedDefault: true,
         bgmMode: "party",
         skyMode: "festive",
@@ -585,7 +569,6 @@ const CHAPTERS = [
         id: "time_pixel",
         mediaType: "image",
         file: MEDIA.time_pixel,
-        fitMode: "contain",
         fallbackEmoji: "🕰️✨",
         bgmMode: "calm",
         skyMode: "sunset",
@@ -607,7 +590,6 @@ const CHAPTERS = [
         mediaType: "gallery",
         files: [MEDIA.room_2010, MEDIA.room_2010_alt],
         fileLabels: ["Комната", "Обои"],
-        fitMode: "contain",
         fallbackEmoji: "🏠💛",
         bgmMode: "calm",
         skyMode: "twilight",
@@ -628,9 +610,6 @@ const CHAPTERS = [
         mediaType: "image",
         file: MEDIA.slide_safe,
         fallbackEmoji: "🌤️🤍",
-        cropMode: "ig-slide",
-        bgmMode: "calm",
-        skyMode: "sunset",
         title: "Нас перестанут обижать? — Да!",
         captionRu: "Хочу, чтобы в 2027-м рядом с тобой было больше тех, с кем тепло и спокойно.",
         questionRu: "Что принесло бы тебе больше спокойствия в 2027 году?",
