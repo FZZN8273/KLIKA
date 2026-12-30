@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Для Ксюши — 2027</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root {
       --ink: #1E1B2E;
@@ -17,13 +14,13 @@
       --mint: #72D6C9;
       --tangerine: #FF8A5B;
       --sky: #A8D8FF;
-      --paper-dark: #2C2745;
+      --paper-dark: #1E1A2B;
       --shadow: 5px 5px 0 var(--ink);
       --shadow-sm: 3px 3px 0 var(--ink);
       --border: 3px solid var(--ink);
       --accent: var(--yellow);
-      --font-pixel: "Press Start 2P", "Courier New", monospace;
-      --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -34,7 +31,7 @@
       min-height: 100dvh;
       font-family: var(--font-body);
       color: var(--ink);
-      background: #2B264B;
+      background: #09080f;
       overflow-x: hidden;
       user-select: none;
     }
@@ -47,9 +44,20 @@
       width: 100%;
       height: 100%;
       z-index: 0;
-      image-rendering: pixelated;
+      display: block;
       pointer-events: none;
     }
+
+    .card-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgba(11, 10, 18, 0.34);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .card-scrim.active { opacity: 1; }
 
     .app-shell {
       position: relative;
@@ -57,14 +65,14 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 12px 14px 20px;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
       max-width: 1120px;
       margin: 0 auto;
       gap: 12px;
       pointer-events: none;
     }
 
-    .top-bar, .chapter-nav, .stage > *, .waiting-dock, .waiting-card {
+    .top-bar, .chapter-nav, .stage > *, .waiting-dock {
       pointer-events: auto;
     }
 
@@ -79,35 +87,44 @@
     .brand-tag {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(255, 248, 231, 0.94);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-weight: 900;
-      font-size: 0.88rem;
-      transform: rotate(-1deg);
+      background: rgba(15, 13, 24, 0.56);
+      color: rgba(255, 248, 231, 0.94);
+      border: 1.5px solid rgba(255, 248, 231, 0.28);
+      backdrop-filter: blur(4px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
     }
 
     .top-controls {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .spark-pill {
+    .glass-pill {
+      appearance: none;
+      border: 1.5px solid rgba(255, 248, 231, 0.34);
+      background: rgba(15, 13, 24, 0.6);
+      color: var(--cream);
+      backdrop-filter: blur(4px);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 7px 11px;
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      border-radius: 999px;
-      background: rgba(255, 248, 231, 0.92);
-      font-weight: 900;
-      font-size: 0.84rem;
+    }
+    .glass-pill.on {
+      background: rgba(114, 214, 201, 0.88);
+      color: var(--ink);
+      border-color: rgba(30, 27, 46, 0.55);
     }
 
     .nb-btn {
@@ -129,60 +146,65 @@
       justify-content: center;
       gap: 6px;
     }
-
     .nb-btn:active:not(:disabled) {
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0 var(--ink);
     }
-
     .nb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .nb-btn.yellow { background: var(--yellow); }
     .nb-btn.pink { background: var(--pink); }
     .nb-btn.mint { background: var(--mint); }
     .nb-btn.sky { background: var(--sky); }
-    .nb-btn.compact { min-height: 38px; padding: 6px 12px; font-size: 0.84rem; }
+    .nb-btn.compact { min-height: 36px; padding: 6px 12px; font-size: 0.84rem; }
 
-    /* WAITING / SUNSET FIREWORKS VIEW */
+    /* WAITING DOCK (duduk rapi di area tanah gelap bawah siluet, tidak menutupi sunrise/2027) */
     .waiting-wrap {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding-bottom: clamp(18px, 6vh, 46px);
+      padding-bottom: clamp(8px, 3vh, 26px);
       pointer-events: none;
     }
 
-    .waiting-card {
+    .waiting-dock {
       width: 100%;
-      max-width: 440px;
-      background: rgba(255, 248, 231, 0.94);
-      border: 4px solid var(--ink);
-      box-shadow: var(--shadow);
-      border-radius: 18px;
-      padding: 20px 18px;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
       text-align: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(12, 10, 20, 0.72);
+      border: 1.5px solid rgba(255, 248, 231, 0.2);
+      backdrop-filter: blur(5px);
       animation: fadeUp 0.35s ease;
     }
 
-    .waiting-title {
-      font-size: clamp(1.3rem, 3.6vw, 1.65rem);
-      font-weight: 900;
-      margin: 0 0 6px;
+    .waiting-dock.minimized {
+      width: auto;
+      background: transparent;
+      border-color: transparent;
+      backdrop-filter: none;
+      padding: 0;
+    }
+
+    .waiting-q {
+      margin: 0;
+      color: var(--cream);
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.4;
     }
 
     .waiting-sub {
-      font-size: 1.02rem;
-      font-weight: 800;
-      margin: 0 0 6px;
-    }
-
-    .waiting-hint {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #4B4366;
-      margin: 0 0 16px;
-      line-height: 1.45;
+      margin: 0;
+      color: rgba(255, 248, 231, 0.72);
+      font-size: 0.79rem;
+      font-weight: 600;
     }
 
     .waiting-actions {
@@ -190,24 +212,26 @@
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
+      margin-top: 2px;
     }
 
-    .waiting-dock {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      animation: fadeUp 0.25s ease;
-    }
-
-    .sky-tip {
+    .wait-btn {
+      appearance: none;
+      border: 2px solid rgba(255, 248, 231, 0.35);
+      background: rgba(255, 248, 231, 0.12);
       color: var(--cream);
-      font-size: 0.84rem;
+      font-family: var(--font-body);
       font-weight: 800;
-      text-shadow: 2px 2px 0 var(--ink);
-      background: rgba(30, 27, 46, 0.42);
-      padding: 4px 12px;
+      font-size: 0.88rem;
+      padding: 9px 16px;
+      min-height: 40px;
       border-radius: 999px;
+      cursor: pointer;
+    }
+    .wait-btn.primary {
+      background: var(--yellow);
+      color: var(--ink);
+      border-color: var(--ink);
     }
 
     /* CHAPTER NAV */
@@ -223,17 +247,16 @@
     .chap-pill {
       flex: 0 0 auto;
       border: var(--border);
-      background: rgba(255, 248, 231, 0.9);
+      background: rgba(255, 248, 231, 0.92);
       color: var(--ink);
       border-radius: 10px;
       padding: 6px 12px;
       font-family: var(--font-body);
-      font-weight: 900;
+      font-weight: 800;
       font-size: 0.82rem;
       cursor: pointer;
       box-shadow: 2px 2px 0 var(--ink);
     }
-
     .chap-pill.active {
       background: var(--accent);
       transform: translateY(-2px);
@@ -248,12 +271,11 @@
     }
     .progress-bar {
       flex: 1;
-      height: 11px;
-      background: var(--cream-alt);
-      border: var(--border);
+      height: 10px;
+      background: rgba(255, 241, 208, 0.85);
+      border: 2.5px solid var(--ink);
       border-radius: 999px;
       overflow: hidden;
-      box-shadow: 2px 2px 0 var(--ink);
     }
     .progress-fill {
       height: 100%;
@@ -262,10 +284,10 @@
       transition: width 0.35s ease, background 0.3s ease;
     }
     .progress-label {
-      font-weight: 900;
+      font-weight: 800;
       font-size: 0.78rem;
       color: var(--cream);
-      text-shadow: 2px 2px 0 var(--ink);
+      text-shadow: 1px 1px 0 var(--ink);
       white-space: nowrap;
     }
 
@@ -285,7 +307,7 @@
     }
 
     .panel {
-      background: var(--cream);
+      background: rgba(255, 248, 231, 0.96);
       border: 4px solid var(--ink);
       box-shadow: var(--shadow);
       border-radius: 18px;
@@ -301,7 +323,7 @@
       box-shadow: 3px 3px 0 var(--ink);
       border-radius: 8px;
       padding: 4px 10px;
-      font-weight: 900;
+      font-weight: 800;
       font-size: 0.78rem;
       transform: rotate(-1.5deg);
       margin-bottom: 10px;
@@ -315,33 +337,34 @@
       border-radius: 999px;
       padding: 3px 10px;
       font-size: 0.76rem;
-      font-weight: 900;
+      font-weight: 800;
       margin-bottom: 8px;
     }
 
     /* HERO */
     .hero-card {
-      max-width: 680px;
+      max-width: 640px;
       width: 100%;
       margin: 0 auto;
       text-align: center;
       padding: 26px 20px;
     }
     .hero-year {
-      font-family: var(--font-pixel);
-      font-size: clamp(1.25rem, 4.6vw, 2.2rem);
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: clamp(1.6rem, 5.5vw, 2.5rem);
       color: var(--ink);
       background: var(--yellow);
       border: 4px solid var(--ink);
       box-shadow: 6px 6px 0 var(--ink);
       display: inline-block;
-      padding: 12px 18px;
+      padding: 8px 20px;
       border-radius: 14px;
       transform: rotate(-1.2deg);
       margin: 8px 0 18px;
     }
     .hero-title { font-size: clamp(1.35rem, 3.2vw, 1.85rem); font-weight: 900; margin: 4px 0 10px; }
-    .hero-sub { font-size: 1rem; line-height: 1.55; margin: 0 auto 20px; max-width: 490px; font-weight: 700; }
+    .hero-sub { font-size: 0.98rem; line-height: 1.55; margin: 0 auto 20px; max-width: 470px; font-weight: 600; }
     .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
     /* VOICE BAR */
@@ -358,7 +381,7 @@
       padding: 8px 12px;
       animation: fadeUp 0.24s ease;
     }
-    .voice-title { font-weight: 900; font-size: 0.92rem; }
+    .voice-title { font-weight: 800; font-size: 0.92rem; }
 
     /* CARD GRID */
     .card-grid {
@@ -422,7 +445,7 @@
     .sticker-stage {
       width: 100%;
       height: 100%;
-      background: linear-gradient(135deg, #2C294A 0%, #573C69 100%);
+      background: linear-gradient(135deg, #27223F 0%, #563B63 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -432,7 +455,6 @@
       text-align: center;
       color: var(--cream);
     }
-
     .sticker-emoji {
       font-size: clamp(3rem, 7.5vw, 4.4rem);
       filter: drop-shadow(4px 4px 0 var(--ink));
@@ -442,7 +464,6 @@
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-6px); }
     }
-
     .sticker-caption {
       background: var(--cream);
       color: var(--ink);
@@ -450,7 +471,7 @@
       box-shadow: 3px 3px 0 var(--ink);
       border-radius: 10px;
       padding: 6px 12px;
-      font-weight: 900;
+      font-weight: 800;
       font-size: 0.9rem;
     }
 
@@ -461,8 +482,7 @@
       justify-content: space-between;
       gap: 6px;
     }
-
-    .polaroid-title { font-weight: 900; font-size: 1rem; }
+    .polaroid-title { font-weight: 800; font-size: 0.98rem; }
     .tab-row { display: flex; gap: 6px; }
 
     .mini-btn {
@@ -472,7 +492,7 @@
       border-radius: 8px;
       padding: 5px 10px;
       font-size: 0.78rem;
-      font-weight: 900;
+      font-weight: 800;
       cursor: pointer;
       box-shadow: 2px 2px 0 var(--ink);
     }
@@ -480,37 +500,33 @@
 
     /* DIALOG */
     .caption-text {
-      font-size: 0.98rem;
+      font-size: 0.97rem;
       line-height: 1.55;
       margin: 0 0 14px;
-      font-weight: 700;
+      font-weight: 600;
       color: #2A2540;
     }
-
     .question-box {
       background: var(--cream-alt);
       border: var(--border);
       box-shadow: var(--shadow-sm);
       border-radius: 12px;
       padding: 12px 14px;
-      font-size: 1.03rem;
-      font-weight: 900;
+      font-size: 1.02rem;
+      font-weight: 800;
       line-height: 1.45;
       margin-bottom: 12px;
     }
-
     .options-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
-
     .opt-btn {
       text-align: left;
       justify-content: flex-start;
       width: 100%;
       background: #FFFFFF;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       line-height: 1.38;
       padding: 11px 14px;
     }
-
     .opt-btn.selected {
       background: var(--accent);
       box-shadow: 2px 2px 0 var(--ink);
@@ -518,7 +534,6 @@
     }
 
     .custom-input-wrap { margin-bottom: 12px; }
-
     .nb-input {
       width: 100%;
       border: var(--border);
@@ -526,7 +541,7 @@
       padding: 10px 12px;
       font-family: var(--font-body);
       font-size: 0.94rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink);
       background: #FFFFFF;
     }
@@ -539,8 +554,8 @@
       border-radius: 12px;
       padding: 11px 13px;
       margin-bottom: 12px;
-      font-size: 0.94rem;
-      font-weight: 800;
+      font-size: 0.93rem;
+      font-weight: 700;
       line-height: 1.45;
       animation: fadeUp 0.2s ease;
     }
@@ -565,9 +580,9 @@
 
     /* LETTER & SUMMARY */
     .letter-card, .summary-card { max-width: 720px; width: 100%; margin: 0 auto; padding: 24px 20px; }
-    .letter-card h2 { font-size: clamp(1.4rem, 3.2vw, 1.85rem); font-weight: 900; margin: 4px 0; }
-    .letter-sub { font-weight: 800; color: #554C75; margin: 0 0 16px; font-size: 1.04rem; }
-    .letter-body p { font-size: 1.02rem; line-height: 1.68; font-weight: 700; margin: 0 0 14px; }
+    .letter-card h2 { font-size: clamp(1.35rem, 3.2vw, 1.85rem); font-weight: 900; margin: 4px 0; }
+    .letter-sub { font-weight: 700; color: #554C75; margin: 0 0 16px; font-size: 1.03rem; }
+    .letter-body p { font-size: 1.01rem; line-height: 1.68; font-weight: 600; margin: 0 0 14px; }
     .letter-highlight {
       background: var(--cream-alt);
       border-left: 6px solid var(--pink);
@@ -577,7 +592,7 @@
       padding: 12px 14px;
       border-radius: 10px;
     }
-    .letter-sign { font-weight: 900; font-size: 1.08rem; margin-top: 14px; text-align: right; }
+    .letter-sign { font-weight: 900; font-size: 1.06rem; margin-top: 14px; text-align: right; }
 
     .summary-pre {
       background: #FFFFFF;
@@ -585,7 +600,7 @@
       border-radius: 12px;
       padding: 14px;
       font-size: 0.9rem;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
@@ -593,7 +608,6 @@
       overflow-y: auto;
       margin: 12px 0 14px;
     }
-
     .status-toast {
       display: inline-block;
       margin-top: 8px;
@@ -601,7 +615,7 @@
       background: var(--mint);
       border: 2px solid var(--ink);
       border-radius: 8px;
-      font-weight: 900;
+      font-weight: 800;
       font-size: 0.86rem;
       box-shadow: 2px 2px 0 var(--ink);
     }
@@ -609,10 +623,10 @@
     .footer-note {
       text-align: center;
       font-size: 0.78rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--cream);
-      text-shadow: 2px 2px 0 var(--ink);
-      opacity: 0.9;
+      text-shadow: 1px 1px 0 var(--ink);
+      opacity: 0.88;
       pointer-events: none;
     }
 
@@ -628,13 +642,14 @@
 </head>
 <body>
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <div id="card-scrim" class="card-scrim"></div>
 
   <div class="app-shell">
     <header class="top-bar">
-      <div class="brand-tag">Для Ксюши · 2027</div>
+      <div class="brand-tag">Для Ксюши</div>
       <div class="top-controls">
-        <span id="spark-counter" class="spark-pill">🎆 0</span>
-        <button id="sound-toggle" class="nb-btn yellow compact" type="button">Музыка: выкл</button>
+        <span id="spark-counter" class="glass-pill" hidden>🎆 0</span>
+        <button id="sound-toggle" class="glass-pill" type="button">Музыка: выкл</button>
       </div>
     </header>
 
@@ -657,15 +672,10 @@
     const safeSrc = (path) => (path ? encodeURI(path) : "");
 
     // ======================================================
-    // 1. AUDIO (BGM crossfade + voice ducking + soft SFX)
+    // 1. LAZY AUDIO (0 KB diunduh sampai tombol musik diklik)
     // ======================================================
-    const bgmCalmEl = new Audio(safeSrc(AUDIO_FILES.bgmCalm));
-    const bgmPartyEl = new Audio(safeSrc(AUDIO_FILES.bgmParty));
-    bgmCalmEl.loop = true;
-    bgmPartyEl.loop = true;
-    bgmCalmEl.preload = "auto";
-    bgmPartyEl.preload = "auto";
-
+    let bgmCalmEl = null;
+    let bgmPartyEl = null;
     let soundEnabled = false;
     let currentBgmMode = "calm";
     let activeVoice = null;
@@ -673,6 +683,19 @@
     let sfxCtx = null;
 
     const NORMAL_VOL = { calm: 0.32, party: 0.2 };
+
+    function ensureBgmLoaded() {
+      if (!bgmCalmEl) {
+        bgmCalmEl = new Audio(safeSrc(AUDIO_FILES.bgmCalm));
+        bgmCalmEl.loop = true;
+        bgmCalmEl.preload = "none";
+      }
+      if (!bgmPartyEl) {
+        bgmPartyEl = new Audio(safeSrc(AUDIO_FILES.bgmParty));
+        bgmPartyEl.loop = true;
+        bgmPartyEl.preload = "none";
+      }
+    }
 
     function ensureSfxCtx() {
       if (sfxCtx) return sfxCtx;
@@ -688,80 +711,56 @@
       if (!ac) return;
       if (ac.state === "suspended") ac.resume().catch(() => {});
       const now = ac.currentTime;
-
       try {
         if (kind === "launch") {
           const osc = ac.createOscillator();
           const gain = ac.createGain();
           osc.type = "triangle";
           osc.frequency.setValueAtTime(190, now);
-          osc.frequency.exponentialRampToValueAtTime(520, now + 0.28);
+          osc.frequency.exponentialRampToValueAtTime(510, now + 0.26);
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.03, now + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc.connect(gain);
-          gain.connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + 0.31);
+          gain.gain.linearRampToValueAtTime(0.028, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.29);
         } else {
-          const bufLen = Math.floor(ac.sampleRate * 0.28);
-          const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let i = 0; i < bufLen; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.8);
-          }
+          const len = Math.floor(ac.sampleRate * 0.24);
+          const buf = ac.createBuffer(1, len, ac.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.9);
           const src = ac.createBufferSource();
           src.buffer = buf;
-
           const filter = ac.createBiquadFilter();
           filter.type = "bandpass";
-          filter.frequency.setValueAtTime(750 + Math.random() * 450, now);
-          filter.Q.value = 1.2;
-
-          const gain = ac.createGain();
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(ac.destination);
+          filter.frequency.setValueAtTime(820 + Math.random() * 400, now);
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.07, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          src.connect(filter); filter.connect(g); g.connect(ac.destination);
           src.start(now);
-
-          const thump = ac.createOscillator();
-          const tg = ac.createGain();
-          thump.type = "sine";
-          thump.frequency.setValueAtTime(115, now);
-          thump.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-          tg.gain.setValueAtTime(0.07, now);
-          tg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-          thump.connect(tg);
-          tg.connect(ac.destination);
-          thump.start(now);
-          thump.stop(now + 0.19);
         }
       } catch {}
     }
 
     function getActiveBgm() {
+      ensureBgmLoaded();
       return currentBgmMode === "party" ? bgmPartyEl : bgmCalmEl;
     }
 
-    function fadeAudio(audio, targetVol, durationMs = 500) {
-      const token = (audio._fadeToken || 0) + 1;
-      audio._fadeToken = token;
-
+    function fadeAudio(audio, targetVol, ms = 500) {
+      if (!audio) return;
+      const token = (audio._ft || 0) + 1;
+      audio._ft = token;
       if (targetVol > 0 && audio.paused && soundEnabled) {
         audio.volume = 0;
         audio.play().catch(() => {});
       }
-
-      const startVol = audio.volume;
-      const startTime = performance.now();
-
+      const start = audio.volume;
+      const t0 = performance.now();
       function tick(now) {
-        if (audio._fadeToken !== token) return;
-        const p = Math.min((now - startTime) / durationMs, 1);
-        audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
+        if (audio._ft !== token) return;
+        const p = Math.min((now - t0) / ms, 1);
+        audio.volume = Math.max(0, Math.min(1, start + (targetVol - start) * p));
         if (p < 1) requestAnimationFrame(tick);
         else if (targetVol === 0) audio.pause();
       }
@@ -771,6 +770,7 @@
     function setBgmMode(mode) {
       currentBgmMode = mode === "party" ? "party" : "calm";
       if (!soundEnabled) return;
+      ensureBgmLoaded();
       const ducked = Boolean(activeVoice) || (currentVideoEl && !currentVideoEl.paused && !currentVideoEl.muted);
       fadeAudio(bgmCalmEl, currentBgmMode === "calm" ? (ducked ? 0.06 : NORMAL_VOL.calm) : 0, 600);
       fadeAudio(bgmPartyEl, currentBgmMode === "party" ? (ducked ? 0.05 : NORMAL_VOL.party) : 0, 600);
@@ -780,10 +780,9 @@
       soundEnabled = Boolean(on);
       const btn = document.getElementById("sound-toggle");
       btn.textContent = soundEnabled ? "Музыка: вкл" : "Музыка: выкл";
-      btn.classList.toggle("mint", soundEnabled);
-      btn.classList.toggle("yellow", !soundEnabled);
-
+      btn.classList.toggle("on", soundEnabled);
       if (soundEnabled) {
+        ensureBgmLoaded();
         ensureSfxCtx();
         setBgmMode(currentBgmMode);
       } else {
@@ -797,352 +796,636 @@
       }
     }
 
-    function toggleSound() {
-      setSoundEnabled(!soundEnabled);
-    }
+    function toggleSound() { setSoundEnabled(!soundEnabled); }
 
     function playChapterVoice(voiceKey, manual = false) {
       const src = AUDIO_FILES.voices[voiceKey];
       if (!src) return;
       if (!soundEnabled && !manual) return;
       if (manual && !soundEnabled) setSoundEnabled(true);
-
       if (activeVoice) {
         activeVoice.pause();
         activeVoice.currentTime = 0;
         activeVoice = null;
       }
-
       if (soundEnabled) fadeAudio(getActiveBgm(), 0.06, 220);
 
       const voice = new Audio(safeSrc(src));
       voice.volume = 1;
       activeVoice = voice;
-
       const restore = () => {
         if (activeVoice !== voice) return;
         activeVoice = null;
         if (soundEnabled) fadeAudio(getActiveBgm(), NORMAL_VOL[currentBgmMode], 450);
       };
-
       voice.addEventListener("ended", restore);
       voice.addEventListener("error", restore);
       voice.play().catch(restore);
     }
 
     // ======================================================
-    // 2. SUNSET / EVENING PIXEL CANVAS + FIREWORKS
+    // 2. SUNRISE HALFTONE MOSAIC SCENE (top scene only, no code panel)
     // ======================================================
     const canvas = document.getElementById("sky-canvas");
     const ctx = canvas.getContext("2d");
-    let cw = 0, ch = 0, px = 5, horizonY = 0;
-    let stars = [], clouds = [], snow = [];
-    let rockets = [], sparks = [];
-    let skyMode = "sunset"; // sunset | twilight | festive | sunrise
-    let fireworkCount = 0;
-    let nextAutoFireworkAt = 0;
 
-    const FIREWORK_PALETTES = [
-      ["#FFF3B0", "#FFD166", "#FF9F1C"],
-      ["#FFE5EC", "#FF9EAA", "#FF5D8F"],
-      ["#E0FBFC", "#72D6C9", "#4EA8DE"],
-      ["#FFF8E7", "#FFD6A5", "#FFADAD"],
-      ["#D8F3DC", "#95D5B2", "#FFD166"]
-    ];
+    // Tiny offscreen canvas to paint the smooth sky/clouds/sun/water first
+    const off = document.createElement("canvas");
+    const octx = off.getContext("2d", { willReadFrequently: true });
+
+    let cw = 0, ch = 0, gw = 84, gh = 120;
+    let horizonY = 0, bankY = 0;
+    let stars = [], birds = [], clouds = [];
+    let rockets = [], sparks = [];
+    let sceneStart = performance.now();
+    let enteredCard = false;
+    let waitingMinimized = false;
+    let cardBgMode = "sunrise"; // twilight | sunrise | sunset
+    let fireworkCount = 0;
+
+    let patLight = null;
+    let patDark = null;
+
+    function buildHalftonePatterns() {
+      const p1 = document.createElement("canvas");
+      p1.width = 6; p1.height = 5;
+      const c1 = p1.getContext("2d");
+      c1.fillStyle = "#b8b4be";
+      c1.fillRect(0, 0, 4, 3);
+      c1.fillStyle = "#e6e3ea";
+      c1.fillRect(1, 0, 2, 2);
+      patLight = ctx.createPattern(p1, "repeat");
+
+      const p2 = document.createElement("canvas");
+      p2.width = 6; p2.height = 5;
+      const c2 = p2.getContext("2d");
+      c2.fillStyle = "#1b2848";
+      c2.fillRect(0, 0, 4, 3);
+      c2.fillStyle = "#2b4273";
+      c2.fillRect(1, 0, 2, 2);
+      patDark = ctx.createPattern(p2, "repeat");
+    }
 
     function initCanvas() {
-      cw = canvas.width = window.innerWidth;
-      ch = canvas.height = window.innerHeight;
-      px = cw < 640 ? 4 : 5;
-      horizonY = Math.floor((ch * 0.74) / px) * px;
+      cw = canvas.width = Math.min(window.innerWidth, 1280);
+      ch = canvas.height = Math.round(cw * (window.innerHeight / window.innerWidth));
+      canvas.style.width = "100vw";
+      canvas.style.height = "100dvh";
 
-      stars = Array.from({ length: cw < 640 ? 34 : 58 }, () => ({
-        x: Math.floor((Math.random() * cw) / px) * px,
-        y: Math.floor((Math.random() * horizonY * 0.78) / px) * px,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.001 + Math.random() * 0.0022,
-        big: Math.random() > 0.8
-      }));
+      // Low-res mosaic grid so horizontal halftone lines match the video crisp & fast
+      gw = cw < 560 ? 74 : cw < 900 ? 96 : 122;
+      gh = Math.max(72, Math.min(132, Math.round(gw * (ch / cw) * 0.92)));
+      off.width = gw;
+      off.height = gh;
 
-      clouds = Array.from({ length: 6 }, (_, i) => ({
-        x: (i / 6) * cw + Math.random() * 80,
-        y: Math.floor((ch * (0.18 + Math.random() * 0.34)) / px) * px,
-        w: Math.floor((70 + Math.random() * 90) / px) * px,
-        h: Math.floor((14 + Math.random() * 12) / px) * px,
-        speed: 0.08 + Math.random() * 0.12
-      }));
+      const isTall = ch > cw * 1.15;
+      horizonY = Math.round(ch * (isTall ? 0.49 : 0.52));
+      bankY = Math.round(ch * (isTall ? 0.74 : 0.77));
 
-      snow = Array.from({ length: cw < 640 ? 22 : 36 }, () => ({
+      stars = Array.from({ length: 68 }, () => ({
         x: Math.random() * cw,
-        y: Math.random() * ch,
-        vy: 0.25 + Math.random() * 0.45,
-        vx: -0.15 + Math.random() * 0.3,
-        size: Math.random() > 0.7 ? px * 1.4 : px
+        y: Math.random() * bankY * 0.9,
+        r: Math.random() > 0.76 ? 2 : 1.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.002 + Math.random() * 0.003
       }));
+
+      clouds = [
+        { x: 0.14, y: 0.18, rx: 0.22, ry: 0.07 },
+        { x: 0.34, y: 0.14, rx: 0.25, ry: 0.08 },
+        { x: 0.72, y: 0.16, rx: 0.26, ry: 0.09 },
+        { x: 0.88, y: 0.24, rx: 0.18, ry: 0.06 },
+        { x: 0.18, y: 0.31, rx: 0.21, ry: 0.055 },
+        { x: 0.58, y: 0.30, rx: 0.24, ry: 0.06 },
+        { x: 0.44, y: 0.40, rx: 0.34, ry: 0.045 },
+        { x: 0.80, y: 0.39, rx: 0.22, ry: 0.04 }
+      ];
+
+      birds = Array.from({ length: 6 }, (_, i) => ({
+        baseX: 0.08 + i * 0.055,
+        baseY: 0.19 + (i % 3) * 0.032 + Math.random() * 0.02,
+        speed: 0.006 + Math.random() * 0.004,
+        flap: Math.random() * Math.PI * 2,
+        size: 4 + Math.random() * 2.5
+      }));
+
+      buildHalftonePatterns();
     }
 
-    function launchFirework(targetX, targetY, fromUser = false) {
-      if (rockets.length > 8) rockets.shift();
-      const tx = Math.max(40, Math.min(cw - 40, targetX));
-      const ty = Math.max(40, Math.min(horizonY - 30, targetY));
-      const startX = tx + (Math.random() - 0.5) * 60;
-      const startY = horizonY + px * 2;
-      const palette = FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
-      const frames = 22 + Math.floor(Math.random() * 10);
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const smoothstep = (a, b, x) => {
+      const t = clamp01((x - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    };
 
-      rockets.push({
-        x: startX,
-        y: startY,
-        vx: (tx - startX) / frames,
-        vy: (ty - startY) / frames,
-        ttl: frames,
-        palette,
-        trail: []
-      });
+    function lerp(a, b, t) { return a + (b - a) * t; }
 
-      if (fromUser) {
-        fireworkCount += 1;
-        document.getElementById("spark-counter").textContent = `🎆 ${fireworkCount}`;
-        playFireworkSfx("launch");
+    function getSceneState(now) {
+      if (enteredCard) {
+        if (cardBgMode === "sunrise") {
+          return { sun: 0.96, sunrise: 0.92, showYear: false, showHappy: false, yearText: "2027", morph: 0 };
+        }
+        if (cardBgMode === "sunset") {
+          return { sun: 0.68, sunrise: 0.18, showYear: false, showHappy: false, yearText: "2027", morph: 0 };
+        }
+        return { sun: 0.12, sunrise: 0.05, showYear: false, showHappy: false, yearText: "2027", morph: 0 };
       }
+
+      const elapsed = (now - sceneStart) / 1000;
+      const LOOP = 12.6;
+      const isFirst = elapsed < LOOP;
+      const t = elapsed % LOOP;
+
+      // 0..1.9 evening sunset (2026 di putaran pertama, 2027 selanjutnya)
+      // 1.9..3.4 night stars (6 berubah ke 7 di 2.2..2.9)
+      // 3.4..4.9 sunrise sweep
+      // 4.9..9.4 bright pastel sunrise + happy new year + birds
+      // 9.4..11.4 golden sunset fade down
+      // 11.4..12.6 starry night
+      let sun = 0, sunrise = 0, showHappy = 0, morph = 0;
+
+      if (t < 1.9) {
+        sun = lerp(0.86, 0.0, smoothstep(0.0, 1.8, t));
+        sunrise = lerp(0.08, 0.0, smoothstep(0.0, 1.2, t));
+      } else if (t < 3.4) {
+        sun = 0.0;
+        sunrise = 0.0;
+        morph = isFirst ? smoothstep(2.15, 2.95, t) : 1;
+      } else if (t < 4.9) {
+        sun = smoothstep(3.4, 4.85, t);
+        sunrise = smoothstep(3.55, 4.85, t);
+        morph = 1;
+      } else if (t < 9.4) {
+        sun = 1.0;
+        sunrise = 1.0;
+        showHappy = smoothstep(4.6, 5.2, t) * (1 - smoothstep(8.7, 9.4, t));
+        morph = 1;
+      } else if (t < 11.4) {
+        sun = lerp(1.0, 0.0, smoothstep(9.4, 11.3, t));
+        sunrise = lerp(1.0, 0.0, smoothstep(9.4, 10.6, t));
+        morph = 1;
+      } else {
+        sun = 0.0;
+        sunrise = 0.0;
+        morph = 1;
+      }
+
+      return { sun, sunrise, showYear: true, showHappy, morph, isFirst, t };
     }
 
-    function explodeFirework(x, y, palette, withSound = true) {
-      const count = cw < 640 ? 22 : 32;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
-        const speed = (1.1 + Math.random() * 2.5) * (i % 3 === 0 ? 1.18 : 0.92);
-        sparks.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1,
-          decay: 0.014 + Math.random() * 0.012,
-          color: palette[i % palette.length],
-          size: Math.random() > 0.72 ? px * 1.4 : px
+    function computeDigitsLayout() {
+      const digitSize = Math.min(cw * 0.215, ch * 0.175, 168);
+      const stepX = digitSize * 0.78;
+      const cx = cw * 0.5;
+      const textY = horizonY - digitSize * 0.06;
+      return {
+        digitSize,
+        stepX,
+        cx,
+        textY,
+        zeroX: cx - stepX * 0.5,
+        sunR: digitSize * 0.165
+      };
+    }
+
+    // Paint smooth target sky + clouds + sun + water reflection into offscreen buffer
+    function paintOffscreenSky(state, time) {
+      const hy = Math.round((horizonY / ch) * gh);
+      const by = Math.round((bankY / ch) * gh);
+      const layout = computeDigitsLayout();
+      const sx = (layout.zeroX / cw) * gw;
+      const syTop = (layout.textY / ch) * gh;
+      const syBot = hy + 6;
+      const sunY = lerp(syBot, syTop, state.sun);
+      const sunR = Math.max(4, (layout.sunR / cw) * gw * 1.15);
+
+      // Sky gradient (evening dark-coral -> bright periwinkle sunrise)
+      const grad = octx.createLinearGradient(0, 0, 0, hy);
+      if (state.sunrise > 0.02) {
+        const s = state.sunrise;
+        grad.addColorStop(0.0, `rgb(${lerp(18, 102, s)|0}, ${lerp(14, 146, s)|0}, ${lerp(28, 222, s)|0})`);
+        grad.addColorStop(0.45, `rgb(${lerp(42, 164, s)|0}, ${lerp(28, 186, s)|0}, ${lerp(44, 232, s)|0})`);
+        grad.addColorStop(0.78, `rgb(${lerp(118, 240, s)|0}, ${lerp(66, 200, s)|0}, ${lerp(72, 198, s)|0})`);
+        grad.addColorStop(1.0, `rgb(${lerp(212, 255, s)|0}, ${lerp(122, 218, s)|0}, ${lerp(96, 172, s)|0})`);
+      } else {
+        const e = state.sun;
+        grad.addColorStop(0.0, `rgb(${(12 + 24 * e)|0}, ${(10 + 14 * e)|0}, ${(18 + 20 * e)|0})`);
+        grad.addColorStop(0.5, `rgb(${(18 + 86 * e)|0}, ${(12 + 40 * e)|0}, ${(22 + 44 * e)|0})`);
+        grad.addColorStop(1.0, `rgb(${(28 + 188 * e)|0}, ${(18 + 104 * e)|0}, ${(26 + 74 * e)|0})`);
+      }
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, gw, hy + 1);
+
+      // Soft drifting clouds
+      const cloudVis = Math.max(state.sunrise, state.sun * 0.62);
+      if (cloudVis > 0.03) {
+        const drift = (time * 0.000008) % 1;
+        clouds.forEach((c) => {
+          const cx = ((c.x + drift) % 1.24 - 0.12) * gw;
+          const cy = c.y * gh * (horizonY / ch) * 1.95;
+          const rx = c.rx * gw;
+          const ry = c.ry * gh;
+          const cGrad = octx.createRadialGradient(cx, cy - ry * 0.25, rx * 0.1, cx, cy, rx);
+          if (state.sunrise > 0.35) {
+            cGrad.addColorStop(0, `rgba(255, 252, 248, ${(0.92 * state.sunrise).toFixed(2)})`);
+            cGrad.addColorStop(0.6, `rgba(255, 224, 218, ${(0.62 * state.sunrise).toFixed(2)})`);
+            cGrad.addColorStop(1, "rgba(255, 210, 210, 0)");
+          } else {
+            cGrad.addColorStop(0, `rgba(235, 138, 122, ${(0.55 * cloudVis).toFixed(2)})`);
+            cGrad.addColorStop(1, "rgba(180, 90, 96, 0)");
+          }
+          octx.fillStyle = cGrad;
+          octx.beginPath();
+          octx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          octx.fill();
         });
       }
-      if (sparks.length > 260) sparks.splice(0, sparks.length - 260);
-      if (withSound) playFireworkSfx("burst");
-    }
 
-    function drawClouds(topCol, botCol) {
-      clouds.forEach((c) => {
-        c.x += c.speed;
-        if (c.x - c.w > cw) c.x = -c.w;
-        const x = Math.floor(c.x / px) * px;
-        ctx.fillStyle = topCol;
-        ctx.fillRect(x + px * 2, c.y, c.w - px * 4, c.h);
-        ctx.fillRect(x, c.y + px * 2, c.w, c.h - px * 2);
-        ctx.fillStyle = botCol;
-        ctx.fillRect(x + px, c.y + c.h - px * 2, c.w - px * 2, px * 2);
-      });
-    }
-
-    function drawSkylineAndWater(time, waterColors, sunColor, glowColor) {
-      // Sun / glow
-      const sunX = Math.floor((cw * 0.5) / px) * px;
-      let sunY = horizonY - px * 3;
-      if (skyMode === "sunset") sunY = horizonY - px * 6;
-      else if (skyMode === "sunrise") sunY = horizonY - px * 8;
-
-      if (skyMode === "sunset" || skyMode === "sunrise") {
-        const rad = Math.min(cw, ch) * (skyMode === "sunset" ? 0.12 : 0.14);
-        ctx.fillStyle = glowColor;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, rad * 1.75, Math.PI, 0, false);
-        ctx.fill();
-        ctx.fillStyle = sunColor;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, rad, Math.PI, 0, false);
-        ctx.fill();
-      } else if (skyMode === "twilight") {
-        const moonX = Math.floor((cw * 0.78) / px) * px;
-        const moonY = Math.floor((ch * 0.19) / px) * px;
-        ctx.fillStyle = "rgba(255, 248, 220, 0.18)";
-        ctx.beginPath();
-        ctx.arc(moonX, moonY, px * 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#FFF3C4";
-        ctx.beginPath();
-        ctx.arc(moonX, moonY, px * 5, 0, Math.PI * 2);
-        ctx.fill();
+      // Glowing sun halo in sky
+      if (state.sun > 0.02) {
+        const halo = octx.createRadialGradient(sx, sunY, sunR * 0.2, sx, sunY, sunR * 3.6);
+        halo.addColorStop(0, `rgba(255, 252, 224, ${Math.min(1, state.sun * 1.15).toFixed(2)})`);
+        halo.addColorStop(0.32, `rgba(255, 224, 146, ${(0.68 * state.sun).toFixed(2)})`);
+        halo.addColorStop(1, "rgba(255, 150, 110, 0)");
+        octx.fillStyle = halo;
+        octx.beginPath();
+        octx.arc(sx, sunY, sunR * 3.6, 0, Math.PI * 2);
+        octx.fill();
       }
 
-      // River / water strip
-      const waterH = ch - horizonY;
-      const band = waterH / waterColors.length;
-      waterColors.forEach((col, i) => {
-        ctx.fillStyle = col;
-        ctx.fillRect(0, Math.floor(horizonY + i * band), cw, Math.ceil(band) + 2);
-      });
-
-      // Shimmering reflection on water
-      if (skyMode === "sunset" || skyMode === "sunrise") {
-        const refCol = skyMode === "sunset" ? "rgba(255, 214, 130, 0.55)" : "rgba(255, 232, 160, 0.6)";
-        ctx.fillStyle = refCol;
-        for (let row = 0; row < Math.floor(waterH / (px * 2.2)); row++) {
-          const ry = horizonY + px + row * px * 2.2;
-          const rw = Math.max(px * 6, (Math.min(cw, ch) * 0.24) * (1 - row * 0.06));
-          const drift = Math.sin(time * 0.002 + row * 1.1) * px * 2.5;
-          ctx.fillRect(Math.floor((sunX - rw / 2 + drift) / px) * px, Math.floor(ry / px) * px, Math.floor(rw / px) * px, px);
-        }
-      }
-
-      // Distant cozy silhouette banks (left & right, open center river)
-      ctx.fillStyle = "#1E1B2E";
-      const stepW = px * 5;
-      const cols = Math.ceil(cw / stepW) + 1;
-      for (let i = 0; i < cols; i++) {
-        const ratio = i / Math.max(1, cols - 1);
-        const isEdge = ratio < 0.28 || ratio > 0.72;
-        if (!isEdge && skyMode === "sunset") continue;
-        const hBlocks = isEdge ? ((i * 7 + 3) % 5) + 2 : ((i * 3 + 1) % 3) + 1;
-        const h = hBlocks * px * 2.5;
-        const x = i * stepW;
-        ctx.fillRect(x, horizonY - h, stepW + 1, h + px);
-
-        // Tiny warm lit windows
-        if (isEdge && i % 2 === 0 && hBlocks >= 3) {
-          ctx.fillStyle = (i + Math.floor(time / 4500)) % 3 === 0 ? "#FFD166" : "#FFBE7B";
-          ctx.fillRect(x + px * 2, horizonY - h + px * 2, px * 1.3, px * 1.3);
-          ctx.fillStyle = "#1E1B2E";
-        }
-      }
-      // Subtle horizon shoreline bar
-      ctx.fillStyle = "#1E1B2E";
-      ctx.fillRect(0, horizonY - px, cw, px);
-    }
-
-    function drawFrame(time) {
-      let skyStops, waterStops, sunCol = "#FFE082", glowCol = "rgba(255, 190, 120, 0.25)";
-      let cloudTop = "rgba(255, 185, 155, 0.42)", cloudBot = "rgba(255, 224, 158, 0.55)";
-
-      if (skyMode === "sunset") {
-        skyStops = ["#272347", "#4D335F", "#874269", "#C55E68", "#EA8C6B", "#FBC482"];
-        waterStops = ["#7A4160", "#4A2C50", "#2A2142", "#1A1830"];
-      } else if (skyMode === "sunrise") {
-        skyStops = ["#282952", "#513A70", "#9E587C", "#EE9B74", "#FFE099"];
-        waterStops = ["#B3736F", "#6B456A", "#372B52", "#1F1B38"];
-      } else if (skyMode === "festive") {
-        skyStops = ["#1B1B3A", "#352651", "#653664", "#AD5D60", "#E89B72"];
-        waterStops = ["#543252", "#322244", "#1D1932"];
-        cloudTop = "rgba(180, 110, 130, 0.25)";
-        cloudBot = "rgba(245, 178, 126, 0.35)";
+      // Water base gradient (mirrors sky & sunset pink/lavender/gold)
+      const wGrad = octx.createLinearGradient(0, hy, 0, by);
+      const sr = state.sunrise, e = state.sun;
+      if (sr > 0.02) {
+        wGrad.addColorStop(0.0, `rgb(${lerp(180, 252, sr)|0}, ${lerp(110, 214, sr)|0}, ${lerp(100, 186, sr)|0})`);
+        wGrad.addColorStop(0.42, `rgb(${lerp(90, 198, sr)|0}, ${lerp(56, 178, sr)|0}, ${lerp(72, 212, sr)|0})`);
+        wGrad.addColorStop(1.0, `rgb(${lerp(24, 146, sr)|0}, ${lerp(18, 134, sr)|0}, ${lerp(30, 184, sr)|0})`);
       } else {
-        skyStops = ["#141933", "#20274B", "#31355E", "#4A3F6B", "#69527A"];
-        waterStops = ["#313054", "#1E2240", "#13162B"];
-        cloudTop = "rgba(88, 86, 132, 0.28)";
-        cloudBot = "rgba(130, 114, 160, 0.28)";
+        wGrad.addColorStop(0.0, `rgb(${(22 + 168 * e)|0}, ${(14 + 86 * e)|0}, ${(22 + 68 * e)|0})`);
+        wGrad.addColorStop(0.5, `rgb(${(14 + 92 * e)|0}, ${(10 + 44 * e)|0}, ${(18 + 42 * e)|0})`);
+        wGrad.addColorStop(1.0, `rgb(${(8 + 26 * e)|0}, ${(7 + 16 * e)|0}, ${(14 + 22 * e)|0})`);
+      }
+      octx.fillStyle = wGrad;
+      octx.fillRect(0, hy, gw, by - hy + 2);
+
+      // Shimmering sun reflection ripples on the water
+      if (e > 0.04) {
+        for (let r = hy; r < by; r++) {
+          const depth = (r - hy) / Math.max(1, by - hy);
+          const wave = Math.sin(time * 0.0026 + r * 0.72) * (1.2 + depth * 2.4);
+          const halfW = sunR * (0.85 + depth * 1.15);
+          const alpha = (1 - depth * 0.6) * e * (0.55 + 0.35 * Math.sin(time * 0.004 + r * 1.4));
+          octx.fillStyle = `rgba(255, 236, 182, ${alpha.toFixed(2)})`;
+          octx.fillRect(sx - halfW + wave, r, halfW * 2, 1);
+        }
       }
 
-      const bandH = horizonY / skyStops.length;
-      skyStops.forEach((col, i) => {
-        ctx.fillStyle = col;
-        ctx.fillRect(0, Math.floor(i * bandH), cw, Math.ceil(bandH) + 2);
-      });
+      // Soft horizon shimmer band
+      octx.fillStyle = `rgba(255, 224, 178, ${(0.28 * Math.max(e, sr)).toFixed(2)})`;
+      octx.fillRect(0, hy - 1, gw, 2);
 
-      // Stars
-      const starBase = skyMode === "sunset" ? 0.45 : skyMode === "sunrise" ? 0.3 : 0.85;
+      // Dark bottom ground fill inside offscreen just to prevent bleeding
+      octx.fillStyle = "#09080f";
+      octx.fillRect(0, by, gw, gh - by);
+    }
+
+    function drawHalftoneOverlay(state) {
+      const cellW = cw / gw;
+      const cellH = ch / gh;
+      const img = octx.getImageData(0, 0, gw, gh).data;
+      const byRow = Math.min(gh, Math.ceil((bankY / ch) * gh) + 1);
+
+      // Sunrise base: show smooth painted sky softly under the halftone texture
+      if (state.sunrise > 0.04) {
+        ctx.save();
+        ctx.globalAlpha = Math.pow(state.sunrise, 0.75);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(off, 0, 0, cw, ch);
+        ctx.restore();
+      }
+
+      // Horizontal ASCII / halftone dash mosaic layer (strong at sunset/dawn, delicate weave at full sunrise)
+      const isBright = state.sunrise > 0.55;
+      const dashAlpha = isBright ? 0.24 : 0.94;
+      const rowStep = isBright ? 2 : 1;
+
+      for (let y = 0; y < byRow; y += rowStep) {
+        const py = y * cellH;
+        const dh = Math.max(1.2, cellH * (isBright ? 0.34 : 0.58));
+
+        for (let x = 0; x < gw; x++) {
+          const idx = (y * gw + x) * 4;
+          const r = img[idx], g = img[idx + 1], b = img[idx + 2];
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+          if (lum < 0.06) continue;
+
+          if (isBright) {
+            // Subtle woven horizontal print lines like sunrise.py @ 100%
+            if ((x + y) % 2 === 0) continue;
+            ctx.fillStyle = `rgba(${Math.min(255, r + 18)}, ${Math.min(255, g + 16)}, ${Math.min(255, b + 16)}, ${(dashAlpha * (0.4 + 0.6 * lum)).toFixed(2)})`;
+            ctx.fillRect(x * cellW, py, cellW * 0.72, dh);
+          } else {
+            // Iconic dark-background horizontal peach/salmon/gold mosaic bars
+            const wFrac = Math.min(0.95, 0.24 + lum * 0.78);
+            const dw = cellW * wFrac;
+            const dx = x * cellW + (cellW - dw) * 0.5;
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${Math.min(1, dashAlpha * (0.35 + lum * 0.85)).toFixed(2)})`;
+            ctx.fillRect(dx, py, dw, dh);
+          }
+        }
+      }
+    }
+
+    function drawStars(state, time) {
+      const vis = clamp01(1 - state.sunrise * 1.1 - state.sun * 0.72);
+      if (vis <= 0.04) return;
       stars.forEach((s) => {
-        const a = starBase * (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase)));
-        ctx.fillStyle = `rgba(255, 248, 224, ${a.toFixed(2)})`;
-        ctx.fillRect(s.x, s.y, s.big ? px * 1.4 : px, s.big ? px * 1.4 : px);
+        const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+        ctx.fillStyle = `rgba(255, 250, 240, ${(vis * tw).toFixed(2)})`;
+        ctx.fillRect(s.x, s.y, s.r, s.r);
       });
+    }
 
-      drawClouds(cloudTop, cloudBot);
-      drawSkylineAndWater(time, waterStops, sunCol, glowCol);
+    function drawBirds(state, time) {
+      if (state.sunrise < 0.45) return;
+      const alpha = clamp01((state.sunrise - 0.45) / 0.45) * 0.78;
+      ctx.strokeStyle = `rgba(34, 42, 68, ${alpha.toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      birds.forEach((b) => {
+        const x = ((b.baseX + (time * 0.000014 * b.speed * 100)) % 0.65) * cw;
+        const y = b.baseY * ch;
+        const flap = Math.sin(time * 0.006 + b.flap) * b.size * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x - b.size, y + flap);
+        ctx.quadraticCurveTo(x - b.size * 0.35, y - b.size * 0.45, x, y);
+        ctx.quadraticCurveTo(x + b.size * 0.35, y - b.size * 0.45, x + b.size, y + flap);
+        ctx.stroke();
+      });
+    }
 
-      // Ambient gentle fireworks on sunset / festive screens
-      if ((skyMode === "sunset" || skyMode === "festive") && time > nextAutoFireworkAt) {
-        const rx = cw * (0.16 + Math.random() * 0.68);
-        const ry = ch * (0.14 + Math.random() * 0.3);
-        launchFirework(rx, ry, false);
-        nextAutoFireworkAt = time + (skyMode === "sunset" ? 2600 : 3400) + Math.random() * 1900;
+    function drawZeroAndSun(state) {
+      const layout = computeDigitsLayout();
+      const { digitSize, stepX, cx, textY, zeroX, sunR } = layout;
+
+      // Exact sun disk tucked inside the hole of 0 (clipped cleanly at horizon when sinking)
+      const sunY = lerp(horizonY + sunR * 1.12, textY, state.sun);
+      if (state.sun > 0.02) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, cw, horizonY + 1);
+        ctx.clip();
+
+        const sg = ctx.createRadialGradient(zeroX, sunY, sunR * 0.15, zeroX, sunY, sunR * 1.35);
+        sg.addColorStop(0.0, "#FFFDF5");
+        sg.addColorStop(0.62, "#FFE9A8");
+        sg.addColorStop(0.88, "#FFC884");
+        sg.addColorStop(1.0, "rgba(255, 190, 120, 0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(zeroX, sunY, sunR * 1.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp halftone sun disc inside 0
+        ctx.fillStyle = state.sunrise > 0.45 ? "rgba(255, 248, 224, 0.92)" : "rgba(244, 212, 178, 0.9)";
+        ctx.beginPath();
+        ctx.arc(zeroX, sunY, sunR * 0.92, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
-      // Rockets
+      if (!state.showYear) return;
+
+      // Blend between light silver halftone (evening/night) and dark navy (sunrise)
+      const fillStyle = state.sunrise > 0.5 ? patDark : patLight;
+      const strokeColor = state.sunrise > 0.5 ? "rgba(27, 40, 72, 0.92)" : "rgba(18, 16, 26, 0.85)";
+      const font = `900 ${Math.round(digitSize)}px ui-rounded, "SF Pro Rounded", system-ui, "Segoe UI", Arial, sans-serif`;
+
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const drawGlyph = (chText, x, alpha = 1) => {
+        if (alpha <= 0.02) return;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fillStyle;
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = Math.max(2, digitSize * 0.024);
+        ctx.strokeText(chText, x, textY + digitSize * 0.04);
+        ctx.fillText(chText, x, textY + digitSize * 0.04);
+      };
+
+      // "2"
+      drawGlyph("2", cx - stepX * 1.5, 1);
+
+      // Exact ring "0" around the sun center (evenodd)
+      const outerRx = digitSize * 0.305, outerRy = digitSize * 0.375;
+      const innerRx = digitSize * 0.168, innerRy = digitSize * 0.245;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = fillStyle;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = Math.max(2, digitSize * 0.024);
+      ctx.beginPath();
+      ctx.ellipse(zeroX, textY, outerRx, outerRy, 0, 0, Math.PI * 2);
+      ctx.ellipse(zeroX, textY, innerRx, innerRy, 0, 0, Math.PI * 2);
+      ctx.fill("evenodd");
+      ctx.beginPath();
+      ctx.ellipse(zeroX, textY, outerRx, outerRy, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Second "2"
+      drawGlyph("2", cx + stepX * 0.5, 1);
+
+      // Last digit: morphs cleanly 6 -> 7 on first night pass, then stays 7
+      if (state.morph < 0.99) drawGlyph("6", cx + stepX * 1.5, 1 - state.morph);
+      if (state.morph > 0.01) drawGlyph("7", cx + stepX * 1.5, state.morph);
+
+      ctx.restore();
+
+      // "happy new year" fading cleanly above 2027 at sunrise
+      if (state.showHappy > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = state.showHappy;
+        ctx.font = `800 ${Math.round(Math.max(18, digitSize * 0.29))}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = "#1f2e52";
+        ctx.fillText("happy new year", cx, textY - digitSize * 0.58);
+        ctx.restore();
+      }
+    }
+
+    function drawSilhouettes() {
+      // Dark curved shoreline all the way down (replaces the old code terminal cleanly)
+      ctx.fillStyle = "#09080f";
+      ctx.beginPath();
+      ctx.moveTo(0, bankY + 14);
+      ctx.quadraticCurveTo(cw * 0.26, bankY - 8, cw * 0.48, bankY + 2);
+      ctx.quadraticCurveTo(cw * 0.74, bankY + 12, cw, bankY + 4);
+      ctx.lineTo(cw, ch);
+      ctx.lineTo(0, ch);
+      ctx.closePath();
+      ctx.fill();
+
+      // Two cozy silhouettes sitting side-by-side slightly left of center
+      const baseX = cw * 0.375;
+      const baseY = bankY + 1;
+      const sc = Math.max(0.76, Math.min(1.22, Math.min(cw, ch) / 560));
+
+      ctx.save();
+      ctx.translate(baseX, baseY);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = "#09080f";
+
+      // Person 1 (left — hair/ponytail + shoulder slope)
+      ctx.beginPath();
+      ctx.ellipse(-20, -58, 12.5, 14, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      // Subtle hair tuft / loose wavy shape
+      ctx.beginPath();
+      ctx.ellipse(-26, -50, 7.5, 12, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      // Torso sitting
+      ctx.beginPath();
+      ctx.moveTo(-42, 4);
+      ctx.quadraticCurveTo(-40, -34, -27, -45);
+      ctx.lineTo(-11, -45);
+      ctx.quadraticCurveTo(0, -34, 1, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Person 2 (right — slightly leaning in)
+      ctx.beginPath();
+      ctx.ellipse(15, -52, 11.8, 13.2, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-4, 4);
+      ctx.quadraticCurveTo(-3, -29, 7, -40);
+      ctx.lineTo(24, -40);
+      ctx.quadraticCurveTo(35, -30, 38, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle tiny grass blades on left & right of bank
+      ctx.strokeStyle = "#09080f";
+      ctx.lineWidth = 2;
+      for (let i = -95; i <= 115; i += 24) {
+        ctx.beginPath();
+        ctx.moveTo(i, 3);
+        ctx.quadraticCurveTo(i + 2, -6, i - 2, -11);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // Fireworks styled to match ASCII / pixel aesthetic
+    const FW_COLORS = [
+      ["#FFF8D6", "#FFD166", "#FF9F1C"],
+      ["#FFE5EC", "#FF9EAA", "#FF6B9D"],
+      ["#E0FBFC", "#72D6C9", "#74B9FF"],
+      ["#FFF3C4", "#FFB4A2", "#E5989B"]
+    ];
+
+    function launchFirework(tx, ty) {
+      if (rockets.length > 7) rockets.shift();
+      const targetX = Math.max(30, Math.min(cw - 30, tx));
+      const targetY = Math.max(36, Math.min(horizonY - 20, ty));
+      const startX = targetX + (Math.random() - 0.5) * 44;
+      const startY = bankY;
+      const frames = 18 + Math.floor(Math.random() * 8);
+      rockets.push({
+        x: startX, y: startY,
+        vx: (targetX - startX) / frames,
+        vy: (targetY - startY) / frames,
+        ttl: frames,
+        palette: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)]
+      });
+      fireworkCount += 1;
+      const counter = document.getElementById("spark-counter");
+      counter.hidden = false;
+      counter.textContent = `🎆 ${fireworkCount}`;
+      playFireworkSfx("launch");
+    }
+
+    function drawFireworks() {
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
-        r.trail.push({ x: r.x, y: r.y });
-        if (r.trail.length > 6) r.trail.shift();
-        r.x += r.vx;
-        r.y += r.vy;
-        r.ttl -= 1;
-
-        r.trail.forEach((pt, idx) => {
-          ctx.fillStyle = `rgba(255, 232, 165, ${((idx + 1) / r.trail.length * 0.8).toFixed(2)})`;
-          ctx.fillRect(Math.floor(pt.x / px) * px, Math.floor(pt.y / px) * px, px, px);
-        });
-        ctx.fillStyle = "#FFF8E7";
-        ctx.fillRect(Math.floor(r.x / px) * px, Math.floor(r.y / px) * px, px * 1.3, px * 1.3);
-
+        r.x += r.vx; r.y += r.vy; r.ttl -= 1;
+        ctx.fillStyle = "#FFF4D2";
+        ctx.fillRect(r.x - 1.5, r.y - 3, 3, 6);
         if (r.ttl <= 0) {
-          explodeFirework(r.x, r.y, r.palette, skyMode === "sunset" || !activeVoice);
+          const count = cw < 600 ? 22 : 30;
+          for (let k = 0; k < count; k++) {
+            const ang = (Math.PI * 2 * k) / count + (Math.random() - 0.5) * 0.2;
+            const spd = (1.1 + Math.random() * 2.2) * (k % 3 === 0 ? 1.15 : 0.88);
+            sparks.push({
+              x: r.x, y: r.y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 1,
+              decay: 0.016 + Math.random() * 0.012,
+              color: r.palette[k % r.palette.length],
+              glyph: k % 3 === 0 ? "+" : k % 2 === 0 ? "*" : "-"
+            });
+          }
+          playFireworkSfx("burst");
           rockets.splice(i, 1);
         }
       }
 
-      // Sparks
+      if (sparks.length > 220) sparks.splice(0, sparks.length - 220);
+      ctx.font = "bold 11px ui-monospace, Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.vy += 0.045;
-        s.vx *= 0.985;
+        s.x += s.vx; s.y += s.vy; s.vy += 0.04; s.vx *= 0.985;
         s.life -= s.decay;
-        if (s.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
         ctx.globalAlpha = Math.max(0, s.life);
         ctx.fillStyle = s.color;
-        ctx.fillRect(Math.floor(s.x / px) * px, Math.floor(s.y / px) * px, s.size, s.size);
+        ctx.fillText(s.glyph, s.x, s.y);
       }
       ctx.globalAlpha = 1;
+    }
 
-      // Soft pixel snow on twilight/sunrise
-      if (skyMode === "twilight" || skyMode === "festive") {
-        ctx.fillStyle = "rgba(255, 248, 231, 0.72)";
-        snow.forEach((fl) => {
-          fl.y += fl.vy;
-          fl.x += fl.vx + Math.sin(time * 0.001 + fl.y * 0.02) * 0.1;
-          if (fl.y > ch + 10) { fl.y = -8; fl.x = Math.random() * cw; }
-          if (fl.x < -10) fl.x = cw + 6;
-          if (fl.x > cw + 10) fl.x = -6;
-          ctx.fillRect(Math.floor(fl.x / px) * px, Math.floor(fl.y / px) * px, fl.size, fl.size);
-        });
-      }
+    function renderLoop(now) {
+      const state = getSceneState(now);
+      ctx.fillStyle = "#09080f";
+      ctx.fillRect(0, 0, cw, ch);
 
-      requestAnimationFrame(drawFrame);
+      paintOffscreenSky(state, now);
+      drawHalftoneOverlay(state);
+      drawStars(state, now);
+      drawBirds(state, now);
+      drawZeroAndSun(state);
+      drawFireworks();
+      drawSilhouettes();
+
+      requestAnimationFrame(renderLoop);
     }
 
     window.addEventListener("resize", initCanvas);
     window.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button, input, textarea, video, a, .panel, .polaroid, .voice-banner, .chapter-nav, .top-controls, .waiting-card, .waiting-dock")) {
-        return;
-      }
-      launchFirework(e.clientX, e.clientY, true);
+      if (e.target.closest("button, input, textarea, video, a, .panel, .polaroid, .voice-banner, .chapter-nav, .top-controls, .waiting-dock")) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (cw / rect.width);
+      const sy = (e.clientY - rect.top) * (ch / rect.height);
+      launchFirework(sx, sy);
     });
 
     initCanvas();
-    nextAutoFireworkAt = performance.now() + 900;
-    requestAnimationFrame(drawFrame);
+    requestAnimationFrame(renderLoop);
 
     // ======================================================
-    // 3. FLOW: WAITING (SUNSET) -> OPENING -> CHAPTERS -> LETTER
+    // 3. FLOW: WAITING -> OPENING -> CHAPTERS -> LETTER -> SUMMARY
     // ======================================================
-    let enteredCard = false;
-    let waitingMinimized = false;
-
     const flatSteps = [];
     CHAPTERS.forEach((ch, chIdx) => {
-      ch.steps.forEach((step, stIdx) => {
-        flatSteps.push({ chIdx, stIdx, chapter: ch, step });
-      });
+      ch.steps.forEach((step, stIdx) => flatSteps.push({ chIdx, stIdx, chapter: ch, step }));
     });
-
     let currentIndex = 0;
     let lastChapterId = null;
 
@@ -1189,8 +1472,7 @@
     }
 
     function renderWaiting() {
-      skyMode = "sunset";
-      setBgmMode("calm");
+      document.getElementById("card-scrim").classList.remove("active");
       document.getElementById("chapter-nav").hidden = true;
       document.getElementById("progress-wrap").hidden = true;
       document.getElementById("footer-note").hidden = true;
@@ -1201,29 +1483,35 @@
       const wrap = document.createElement("div");
       wrap.className = "waiting-wrap";
 
-      if (!waitingMinimized) {
-        const card = document.createElement("section");
-        card.className = "waiting-card";
+      const dock = document.createElement("div");
+      dock.className = "waiting-dock" + (waitingMinimized ? " minimized" : "");
 
-        const h = document.createElement("h1");
-        h.className = "waiting-title";
-        h.textContent = WAITING_SCREEN.title;
+      if (!waitingMinimized) {
+        const q = document.createElement("p");
+        q.className = "waiting-q";
+        q.textContent = "Привет, Ксюша! Есть пару минут?";
 
         const sub = document.createElement("p");
         sub.className = "waiting-sub";
-        sub.textContent = WAITING_SCREEN.sub;
-
-        const hint = document.createElement("p");
-        hint.className = "waiting-hint";
-        hint.textContent = WAITING_SCREEN.hint;
+        sub.textContent = "Можно нажимать на небо, чтобы запускать салют)";
 
         const row = document.createElement("div");
         row.className = "waiting-actions";
 
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "wait-btn";
+        playBtn.textContent = "Позапускать салют";
+        playBtn.addEventListener("click", () => {
+          waitingMinimized = true;
+          launchFirework(cw * 0.5, ch * 0.24);
+          renderWaiting();
+        });
+
         const okBtn = document.createElement("button");
         okBtn.type = "button";
-        okBtn.className = "nb-btn yellow";
-        okBtn.textContent = WAITING_SCREEN.acceptBtn;
+        okBtn.className = "wait-btn primary";
+        okBtn.textContent = "Открыть →";
         okBtn.addEventListener("click", () => {
           enteredCard = true;
           currentIndex = 0;
@@ -1232,36 +1520,17 @@
           if (soundEnabled) playChapterVoice("opening", false);
         });
 
-        const playBtn = document.createElement("button");
-        playBtn.type = "button";
-        playBtn.className = "nb-btn";
-        playBtn.textContent = WAITING_SCREEN.playBtn;
-        playBtn.addEventListener("click", () => {
-          waitingMinimized = true;
-          launchFirework(cw * 0.5, ch * 0.25, true);
-          renderWaiting();
-        });
-
-        row.appendChild(okBtn);
         row.appendChild(playBtn);
-        card.appendChild(h);
-        card.appendChild(sub);
-        card.appendChild(hint);
-        card.appendChild(row);
-        wrap.appendChild(card);
+        row.appendChild(okBtn);
+        dock.appendChild(q);
+        dock.appendChild(sub);
+        dock.appendChild(row);
       } else {
-        const dock = document.createElement("div");
-        dock.className = "waiting-dock";
-
-        const tip = document.createElement("span");
-        tip.className = "sky-tip";
-        tip.textContent = "Нажимай в любое место неба)";
-
-        const reopen = document.createElement("button");
-        reopen.type = "button";
-        reopen.className = "nb-btn yellow";
-        reopen.textContent = WAITING_SCREEN.reopenBtn;
-        reopen.addEventListener("click", () => {
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "wait-btn primary";
+        openBtn.textContent = "Открыть открытку →";
+        openBtn.addEventListener("click", () => {
           enteredCard = true;
           waitingMinimized = false;
           currentIndex = 0;
@@ -1269,29 +1538,24 @@
           renderMain();
           if (soundEnabled) playChapterVoice("opening", false);
         });
-
-        dock.appendChild(tip);
-        dock.appendChild(reopen);
-        wrap.appendChild(dock);
+        dock.appendChild(openBtn);
       }
 
+      wrap.appendChild(dock);
       stage.appendChild(wrap);
     }
 
     function createVoiceBanner(chapter) {
       const wrap = document.createElement("div");
       wrap.className = "voice-banner";
-
       const title = document.createElement("div");
       title.className = "voice-title";
       title.textContent = chapter.voiceLabel;
-
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "nb-btn yellow compact";
       btn.textContent = "▶ Послушать";
       btn.addEventListener("click", () => playChapterVoice(chapter.voiceKey, true));
-
       wrap.appendChild(title);
       wrap.appendChild(btn);
       return wrap;
@@ -1315,13 +1579,10 @@
     function buildMediaBox(step) {
       const polaroid = document.createElement("div");
       polaroid.className = "polaroid";
-
       const box = document.createElement("div");
       box.className = "media-box";
-
       const tools = document.createElement("div");
       tools.className = "media-tools";
-
       const titleEl = document.createElement("div");
       titleEl.className = "polaroid-title";
       titleEl.textContent = step.title;
@@ -1332,12 +1593,13 @@
           makeCozyFallback(box, step.fallbackEmoji, step.title);
         } else {
           const img = document.createElement("img");
+          img.loading = "lazy";
+          img.decoding = "async";
           img.src = safeSrc(step.file);
           img.alt = step.title;
           if (step.cropMode === "tg-top") img.classList.add("crop-tg-top");
           if (step.cropMode === "side-bars") img.classList.add("crop-side-bars");
           if (step.cropMode === "ig-slide") img.classList.add("crop-ig-slide");
-
           img.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
           box.appendChild(img);
 
@@ -1354,21 +1616,25 @@
           }
         }
       } else if (step.mediaType === "gallery") {
-        const validFiles = (step.files || []).map((f, i) => ({
-          file: f,
-          label: (step.fileLabels && step.fileLabels[i]) || `Кадр ${i + 1}`
-        })).filter((x) => Boolean(x.file));
+        const validFiles = (step.files || [])
+          .map((f, i) => ({ file: f, label: (step.fileLabels && step.fileLabels[i]) || `Кадр ${i + 1}` }))
+          .filter((x) => Boolean(x.file));
 
         if (!validFiles.length) {
           makeCozyFallback(box, step.fallbackEmoji, step.title);
         } else {
-          const img = document.createElement("img");
-          img.src = safeSrc(validFiles[0].file);
-          img.alt = step.title;
-          img.style.objectFit = "contain";
-          img.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
-          box.appendChild(img);
-
+          const renderGalImg = (file) => {
+            box.innerHTML = "";
+            const img = document.createElement("img");
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.src = safeSrc(file);
+            img.alt = step.title;
+            img.style.objectFit = "contain";
+            img.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
+            box.appendChild(img);
+          };
+          renderGalImg(validFiles[0].file);
           if (validFiles.length > 1) {
             const tabRow = document.createElement("div");
             tabRow.className = "tab-row";
@@ -1378,13 +1644,7 @@
               tb.className = "mini-btn" + (idx === 0 ? " active" : "");
               tb.textContent = item.label;
               tb.addEventListener("click", () => {
-                box.innerHTML = "";
-                const newImg = document.createElement("img");
-                newImg.src = safeSrc(item.file);
-                newImg.alt = step.title;
-                newImg.style.objectFit = "contain";
-                newImg.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
-                box.appendChild(newImg);
+                renderGalImg(item.file);
                 tabRow.querySelectorAll(".mini-btn").forEach((el, k) => el.classList.toggle("active", k === idx));
               });
               tabRow.appendChild(tb);
@@ -1400,7 +1660,7 @@
           video.src = safeSrc(step.file);
           video.controls = true;
           video.playsInline = true;
-          video.preload = "metadata";
+          video.preload = "none";
           video.muted = Boolean(step.mutedDefault);
           currentVideoEl = video;
 
@@ -1439,23 +1699,18 @@
     function renderHero(chapter) {
       const panel = document.createElement("section");
       panel.className = "panel hero-card";
-
       const badge = document.createElement("div");
       badge.className = "sticker-badge";
       badge.textContent = chapter.badge;
-
       const year = document.createElement("div");
       year.className = "hero-year";
       year.textContent = "2026 → 2027";
-
       const h1 = document.createElement("h1");
       h1.className = "hero-title";
       h1.textContent = chapter.introTitle;
-
       const p = document.createElement("p");
       p.className = "hero-sub";
       p.textContent = chapter.introSub;
-
       const actions = document.createElement("div");
       actions.className = "hero-actions";
 
@@ -1473,7 +1728,6 @@
 
       actions.appendChild(listenBtn);
       actions.appendChild(nextBtn);
-
       panel.appendChild(badge);
       panel.appendChild(document.createElement("br"));
       panel.appendChild(year);
@@ -1488,7 +1742,6 @@
       wrap.style.display = "flex";
       wrap.style.flexDirection = "column";
       wrap.style.gap = "12px";
-
       wrap.appendChild(createVoiceBanner(chapter));
 
       const grid = document.createElement("div");
@@ -1581,14 +1834,7 @@
         customInput.addEventListener("input", () => {
           const val = customInput.value;
           const fallbackReply = val.trim() ? "Спасибо, я обязательно прочитаю)" : "";
-          saveAnswer(
-            step.section,
-            step.id,
-            step.questionRu,
-            chosenLabel,
-            val,
-            chosenReply || fallbackReply
-          );
+          saveAnswer(step.section, step.id, step.questionRu, chosenLabel, val, chosenReply || fallbackReply);
           if (!chosenReply) updateReply(fallbackReply);
           updateProgress();
         });
@@ -1600,7 +1846,6 @@
 
       const actions = document.createElement("div");
       actions.className = "card-actions";
-
       const prevBtn = document.createElement("button");
       prevBtn.type = "button";
       prevBtn.className = "nb-btn";
@@ -1610,7 +1855,6 @@
 
       const right = document.createElement("div");
       right.className = "actions-right";
-
       const skipBtn = document.createElement("button");
       skipBtn.type = "button";
       skipBtn.className = "nb-btn";
@@ -1622,7 +1866,6 @@
         }
         goToIndex(currentIndex + 1);
       });
-
       const nextBtn = document.createElement("button");
       nextBtn.type = "button";
       nextBtn.className = "nb-btn yellow";
@@ -1646,19 +1889,15 @@
       wrap.style.display = "flex";
       wrap.style.flexDirection = "column";
       wrap.style.gap = "12px";
-
       wrap.appendChild(createVoiceBanner(chapter));
 
       const card = document.createElement("section");
       card.className = "panel letter-card";
-
       const h2 = document.createElement("h2");
       h2.textContent = LETTER_DATA.title;
-
       const sub = document.createElement("p");
       sub.className = "letter-sub";
       sub.textContent = LETTER_DATA.subtitle;
-
       const body = document.createElement("div");
       body.className = "letter-body";
       LETTER_DATA.paragraphs.forEach((text, i) => {
@@ -1667,7 +1906,6 @@
         if (i === 2) p.className = "letter-highlight";
         body.appendChild(p);
       });
-
       const sign = document.createElement("div");
       sign.className = "letter-sign";
       sign.textContent = LETTER_DATA.signature;
@@ -1675,13 +1913,11 @@
       const actions = document.createElement("div");
       actions.className = "card-actions";
       actions.style.marginTop = "18px";
-
       const prevBtn = document.createElement("button");
       prevBtn.type = "button";
       prevBtn.className = "nb-btn";
       prevBtn.textContent = "← Назад";
       prevBtn.addEventListener("click", () => goToIndex(currentIndex - 1));
-
       const nextBtn = document.createElement("button");
       nextBtn.type = "button";
       nextBtn.className = "nb-btn mint";
@@ -1690,13 +1926,11 @@
 
       actions.appendChild(prevBtn);
       actions.appendChild(nextBtn);
-
       card.appendChild(h2);
       card.appendChild(sub);
       card.appendChild(body);
       card.appendChild(sign);
       card.appendChild(actions);
-
       wrap.appendChild(card);
       return wrap;
     }
@@ -1704,33 +1938,27 @@
     function renderSummary() {
       const card = document.createElement("section");
       card.className = "panel summary-card";
-
       const h2 = document.createElement("h2");
       h2.style.margin = "0 0 8px";
       h2.style.fontWeight = "900";
       h2.textContent = "С Новым 2027 годом, Ксюша!";
-
       const desc = document.createElement("p");
       desc.className = "caption-text";
       desc.textContent = "Если захочешь — скопируй ответы и скинь мне в VK или Telegram, когда будет время.";
-
       const pre = document.createElement("div");
       pre.className = "summary-pre";
       pre.textContent = buildSummaryText();
 
       const btnRow = document.createElement("div");
       btnRow.className = "actions-right";
-
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
       copyBtn.className = "nb-btn yellow";
       copyBtn.textContent = "Скопировать ответы";
-
       const dlBtn = document.createElement("button");
       dlBtn.type = "button";
       dlBtn.className = "nb-btn sky";
       dlBtn.textContent = "Сохранить";
-
       const toast = document.createElement("div");
       toast.style.minHeight = "28px";
 
@@ -1742,7 +1970,6 @@
         pill.textContent = res.ok ? "Скопировано)" : "Выдели текст выше вручную.";
         toast.appendChild(pill);
       });
-
       dlBtn.addEventListener("click", () => {
         downloadAnswersJSON();
         toast.innerHTML = "";
@@ -1758,13 +1985,11 @@
       const actions = document.createElement("div");
       actions.className = "card-actions";
       actions.style.marginTop = "16px";
-
       const prevBtn = document.createElement("button");
       prevBtn.type = "button";
       prevBtn.className = "nb-btn";
       prevBtn.textContent = "← Письмо";
       prevBtn.addEventListener("click", () => goToIndex(currentIndex - 1));
-
       const resetBtn = document.createElement("button");
       resetBtn.type = "button";
       resetBtn.className = "nb-btn pink";
@@ -1776,13 +2001,13 @@
           enteredCard = false;
           waitingMinimized = false;
           lastChapterId = null;
+          sceneStart = performance.now();
           renderWaiting();
         }
       });
 
       actions.appendChild(prevBtn);
       actions.appendChild(resetBtn);
-
       card.appendChild(h2);
       card.appendChild(desc);
       card.appendChild(pre);
@@ -1798,6 +2023,7 @@
         return;
       }
 
+      document.getElementById("card-scrim").classList.add("active");
       document.getElementById("chapter-nav").hidden = false;
       document.getElementById("progress-wrap").hidden = false;
       document.getElementById("footer-note").hidden = false;
@@ -1809,9 +2035,8 @@
       const targetMode = step.bgmMode || chapter.bgmMode || "calm";
       setBgmMode(targetMode);
 
-      if (step.type === "summary") skyMode = "sunrise";
-      else if (step.type === "hero") skyMode = "sunset";
-      else skyMode = chapter.skyMode || (targetMode === "party" ? "festive" : "twilight");
+      if (step.type === "summary" || step.type === "hero") cardBgMode = "sunrise";
+      else cardBgMode = targetMode === "party" ? "sunset" : "twilight";
 
       if (lastChapterId !== chapter.id) {
         const shouldAuto = lastChapterId !== null && soundEnabled && chapter.voiceKey;
