@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Новогодняя открытка для Ксюши — 2026 → 2027" />
+  <meta name="theme-color" content="#09080f" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Для Ксюши — 2027" />
+  <meta property="og:description" content="Маленькая новогодняя открытка и наши моменты 2026 года" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309080f'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23FFD166'/%3E%3C/svg%3E" />
   <title>Для Ксюши — 2027</title>
   <style>
     :root {
@@ -36,7 +42,7 @@
       user-select: none;
     }
 
-    input, textarea, .summary-pre, .letter-body { user-select: text; }
+    input, textarea, .summary-pre, .letter-body, .ksenia-wall { user-select: text; }
 
     #sky-canvas {
       position: fixed;
@@ -157,7 +163,7 @@
     .nb-btn.sky { background: var(--sky); }
     .nb-btn.compact { min-height: 36px; padding: 6px 12px; font-size: 0.84rem; }
 
-    /* WAITING DOCK (duduk rapi di area tanah gelap bawah siluet, tidak menutupi sunrise/2027) */
+    /* WAITING DOCK (di area tanah gelap bawah siluet, tidak menutupi sunrise/2027) */
     .waiting-wrap {
       flex: 1;
       display: flex;
@@ -483,7 +489,7 @@
       gap: 6px;
     }
     .polaroid-title { font-weight: 800; font-size: 0.98rem; }
-    .tab-row { display: flex; gap: 6px; }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .mini-btn {
       border: 2px solid var(--ink);
@@ -497,6 +503,62 @@
       box-shadow: 2px 2px 0 var(--ink);
     }
     .mini-btn.active { background: var(--accent); }
+
+    /* KSENIA QUOTE CHIP & WALL */
+    .ksenia-quote-chip {
+      background: #FFFFFF;
+      border-left: 5px solid var(--accent);
+      border-top: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      font-style: italic;
+      font-weight: 700;
+      color: #2A2540;
+    }
+    .ksenia-quote-label {
+      display: block;
+      font-style: normal;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #5E5480;
+      margin-bottom: 2px;
+    }
+
+    .ksenia-wall {
+      margin: 16px 0 6px;
+      padding: 12px 14px;
+      background: #FFFFFF;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
+    }
+    .ksenia-wall-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #463C66;
+      margin: 0 0 10px;
+    }
+    .ksenia-wall-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ksenia-wall-pill {
+      display: inline-block;
+      background: var(--cream-alt);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
 
     /* DIALOG */
     .caption-text {
@@ -544,6 +606,7 @@
       font-weight: 600;
       color: var(--ink);
       background: #FFFFFF;
+      resize: vertical;
     }
     .nb-input:focus { outline: 3px solid var(--sky); }
 
@@ -594,6 +657,13 @@
     }
     .letter-sign { font-weight: 900; font-size: 1.06rem; margin-top: 14px; text-align: right; }
 
+    .summary-note-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin: 10px 0 6px;
+      color: var(--ink);
+    }
     .summary-pre {
       background: #FFFFFF;
       border: var(--border);
@@ -604,7 +674,7 @@
       line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
-      max-height: 340px;
+      max-height: 300px;
       overflow-y: auto;
       margin: 12px 0 14px;
     }
@@ -667,7 +737,8 @@
     </footer>
   </div>
 
-  <script src="answers-and-assets.js"></script>
+  <script src="answers-and-assets.js?v=2"></script>
+  <script src="message.js?v=2"></script>
   <script>
     const safeSrc = (path) => (path ? encodeURI(path) : "");
 
@@ -799,7 +870,7 @@
     function toggleSound() { setSoundEnabled(!soundEnabled); }
 
     function playChapterVoice(voiceKey, manual = false) {
-      const src = AUDIO_FILES.voices[voiceKey];
+      const src = AUDIO_FILES.voices && AUDIO_FILES.voices[voiceKey];
       if (!src) return;
       if (!soundEnabled && !manual) return;
       if (manual && !soundEnabled) setSoundEnabled(true);
@@ -829,7 +900,6 @@
     const canvas = document.getElementById("sky-canvas");
     const ctx = canvas.getContext("2d");
 
-    // Tiny offscreen canvas to paint the smooth sky/clouds/sun/water first
     const off = document.createElement("canvas");
     const octx = off.getContext("2d", { willReadFrequently: true });
 
@@ -840,7 +910,7 @@
     let sceneStart = performance.now();
     let enteredCard = false;
     let waitingMinimized = false;
-    let cardBgMode = "sunrise"; // twilight | sunrise | sunset
+    let cardBgMode = "sunrise"; // twilight | sunrise | sunset | festive
     let fireworkCount = 0;
 
     let patLight = null;
@@ -867,12 +937,13 @@
     }
 
     function initCanvas() {
-      cw = canvas.width = Math.min(window.innerWidth, 1280);
-      ch = canvas.height = Math.round(cw * (window.innerHeight / window.innerWidth));
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      cw = canvas.width = Math.min(vw, 1280);
+      ch = canvas.height = Math.round(cw * (vh / vw));
       canvas.style.width = "100vw";
       canvas.style.height = "100dvh";
 
-      // Low-res mosaic grid so horizontal halftone lines match the video crisp & fast
       gw = cw < 560 ? 74 : cw < 900 ? 96 : 122;
       gh = Math.max(72, Math.min(132, Math.round(gw * (ch / cw) * 0.92)));
       off.width = gw;
@@ -917,18 +988,20 @@
       const t = clamp01((x - a) / (b - a));
       return t * t * (3 - 2 * t);
     };
-
-    function lerp(a, b, t) { return a + (b - a) * t; }
+    const lerp = (a, b, t) => a + (b - a) * t;
 
     function getSceneState(now) {
       if (enteredCard) {
         if (cardBgMode === "sunrise") {
-          return { sun: 0.96, sunrise: 0.92, showYear: false, showHappy: false, yearText: "2027", morph: 0 };
+          return { sun: 0.96, sunrise: 0.92, showYear: false, showHappy: 0, morph: 0 };
         }
         if (cardBgMode === "sunset") {
-          return { sun: 0.68, sunrise: 0.18, showYear: false, showHappy: false, yearText: "2027", morph: 0 };
+          return { sun: 0.68, sunrise: 0.18, showYear: false, showHappy: 0, morph: 0 };
         }
-        return { sun: 0.12, sunrise: 0.05, showYear: false, showHappy: false, yearText: "2027", morph: 0 };
+        if (cardBgMode === "festive") {
+          return { sun: 0.24, sunrise: 0.06, showYear: false, showHappy: 0, morph: 0 };
+        }
+        return { sun: 0.12, sunrise: 0.05, showYear: false, showHappy: 0, morph: 0 };
       }
 
       const elapsed = (now - sceneStart) / 1000;
@@ -936,12 +1009,6 @@
       const isFirst = elapsed < LOOP;
       const t = elapsed % LOOP;
 
-      // 0..1.9 evening sunset (2026 di putaran pertama, 2027 selanjutnya)
-      // 1.9..3.4 night stars (6 berubah ke 7 di 2.2..2.9)
-      // 3.4..4.9 sunrise sweep
-      // 4.9..9.4 bright pastel sunrise + happy new year + birds
-      // 9.4..11.4 golden sunset fade down
-      // 11.4..12.6 starry night
       let sun = 0, sunrise = 0, showHappy = 0, morph = 0;
 
       if (t < 1.9) {
@@ -970,7 +1037,7 @@
         morph = 1;
       }
 
-      return { sun, sunrise, showYear: true, showHappy, morph, isFirst, t };
+      return { sun, sunrise, showYear: true, showHappy, morph };
     }
 
     function computeDigitsLayout() {
@@ -988,7 +1055,6 @@
       };
     }
 
-    // Paint smooth target sky + clouds + sun + water reflection into offscreen buffer
     function paintOffscreenSky(state, time) {
       const hy = Math.round((horizonY / ch) * gh);
       const by = Math.round((bankY / ch) * gh);
@@ -999,7 +1065,6 @@
       const sunY = lerp(syBot, syTop, state.sun);
       const sunR = Math.max(4, (layout.sunR / cw) * gw * 1.15);
 
-      // Sky gradient (evening dark-coral -> bright periwinkle sunrise)
       const grad = octx.createLinearGradient(0, 0, 0, hy);
       if (state.sunrise > 0.02) {
         const s = state.sunrise;
@@ -1016,7 +1081,6 @@
       octx.fillStyle = grad;
       octx.fillRect(0, 0, gw, hy + 1);
 
-      // Soft drifting clouds
       const cloudVis = Math.max(state.sunrise, state.sun * 0.62);
       if (cloudVis > 0.03) {
         const drift = (time * 0.000008) % 1;
@@ -1041,7 +1105,6 @@
         });
       }
 
-      // Glowing sun halo in sky
       if (state.sun > 0.02) {
         const halo = octx.createRadialGradient(sx, sunY, sunR * 0.2, sx, sunY, sunR * 3.6);
         halo.addColorStop(0, `rgba(255, 252, 224, ${Math.min(1, state.sun * 1.15).toFixed(2)})`);
@@ -1053,7 +1116,6 @@
         octx.fill();
       }
 
-      // Water base gradient (mirrors sky & sunset pink/lavender/gold)
       const wGrad = octx.createLinearGradient(0, hy, 0, by);
       const sr = state.sunrise, e = state.sun;
       if (sr > 0.02) {
@@ -1068,7 +1130,6 @@
       octx.fillStyle = wGrad;
       octx.fillRect(0, hy, gw, by - hy + 2);
 
-      // Shimmering sun reflection ripples on the water
       if (e > 0.04) {
         for (let r = hy; r < by; r++) {
           const depth = (r - hy) / Math.max(1, by - hy);
@@ -1080,11 +1141,9 @@
         }
       }
 
-      // Soft horizon shimmer band
       octx.fillStyle = `rgba(255, 224, 178, ${(0.28 * Math.max(e, sr)).toFixed(2)})`;
       octx.fillRect(0, hy - 1, gw, 2);
 
-      // Dark bottom ground fill inside offscreen just to prevent bleeding
       octx.fillStyle = "#09080f";
       octx.fillRect(0, by, gw, gh - by);
     }
@@ -1095,7 +1154,6 @@
       const img = octx.getImageData(0, 0, gw, gh).data;
       const byRow = Math.min(gh, Math.ceil((bankY / ch) * gh) + 1);
 
-      // Sunrise base: show smooth painted sky softly under the halftone texture
       if (state.sunrise > 0.04) {
         ctx.save();
         ctx.globalAlpha = Math.pow(state.sunrise, 0.75);
@@ -1104,7 +1162,6 @@
         ctx.restore();
       }
 
-      // Horizontal ASCII / halftone dash mosaic layer (strong at sunset/dawn, delicate weave at full sunrise)
       const isBright = state.sunrise > 0.55;
       const dashAlpha = isBright ? 0.24 : 0.94;
       const rowStep = isBright ? 2 : 1;
@@ -1121,12 +1178,10 @@
           if (lum < 0.06) continue;
 
           if (isBright) {
-            // Subtle woven horizontal print lines like sunrise.py @ 100%
             if ((x + y) % 2 === 0) continue;
             ctx.fillStyle = `rgba(${Math.min(255, r + 18)}, ${Math.min(255, g + 16)}, ${Math.min(255, b + 16)}, ${(dashAlpha * (0.4 + 0.6 * lum)).toFixed(2)})`;
             ctx.fillRect(x * cellW, py, cellW * 0.72, dh);
           } else {
-            // Iconic dark-background horizontal peach/salmon/gold mosaic bars
             const wFrac = Math.min(0.95, 0.24 + lum * 0.78);
             const dw = cellW * wFrac;
             const dx = x * cellW + (cellW - dw) * 0.5;
@@ -1168,7 +1223,6 @@
       const layout = computeDigitsLayout();
       const { digitSize, stepX, cx, textY, zeroX, sunR } = layout;
 
-      // Exact sun disk tucked inside the hole of 0 (clipped cleanly at horizon when sinking)
       const sunY = lerp(horizonY + sunR * 1.12, textY, state.sun);
       if (state.sun > 0.02) {
         ctx.save();
@@ -1186,7 +1240,6 @@
         ctx.arc(zeroX, sunY, sunR * 1.35, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp halftone sun disc inside 0
         ctx.fillStyle = state.sunrise > 0.45 ? "rgba(255, 248, 224, 0.92)" : "rgba(244, 212, 178, 0.9)";
         ctx.beginPath();
         ctx.arc(zeroX, sunY, sunR * 0.92, 0, Math.PI * 2);
@@ -1196,7 +1249,6 @@
 
       if (!state.showYear) return;
 
-      // Blend between light silver halftone (evening/night) and dark navy (sunrise)
       const fillStyle = state.sunrise > 0.5 ? patDark : patLight;
       const strokeColor = state.sunrise > 0.5 ? "rgba(27, 40, 72, 0.92)" : "rgba(18, 16, 26, 0.85)";
       const font = `900 ${Math.round(digitSize)}px ui-rounded, "SF Pro Rounded", system-ui, "Segoe UI", Arial, sans-serif`;
@@ -1216,10 +1268,8 @@
         ctx.fillText(chText, x, textY + digitSize * 0.04);
       };
 
-      // "2"
       drawGlyph("2", cx - stepX * 1.5, 1);
 
-      // Exact ring "0" around the sun center (evenodd)
       const outerRx = digitSize * 0.305, outerRy = digitSize * 0.375;
       const innerRx = digitSize * 0.168, innerRy = digitSize * 0.245;
       ctx.globalAlpha = 1;
@@ -1234,16 +1284,13 @@
       ctx.ellipse(zeroX, textY, outerRx, outerRy, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Second "2"
       drawGlyph("2", cx + stepX * 0.5, 1);
 
-      // Last digit: morphs cleanly 6 -> 7 on first night pass, then stays 7
       if (state.morph < 0.99) drawGlyph("6", cx + stepX * 1.5, 1 - state.morph);
       if (state.morph > 0.01) drawGlyph("7", cx + stepX * 1.5, state.morph);
 
       ctx.restore();
 
-      // "happy new year" fading cleanly above 2027 at sunrise
       if (state.showHappy > 0.02) {
         ctx.save();
         ctx.globalAlpha = state.showHappy;
@@ -1257,7 +1304,6 @@
     }
 
     function drawSilhouettes() {
-      // Dark curved shoreline all the way down (replaces the old code terminal cleanly)
       ctx.fillStyle = "#09080f";
       ctx.beginPath();
       ctx.moveTo(0, bankY + 14);
@@ -1268,7 +1314,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Two cozy silhouettes sitting side-by-side slightly left of center
       const baseX = cw * 0.375;
       const baseY = bankY + 1;
       const sc = Math.max(0.76, Math.min(1.22, Math.min(cw, ch) / 560));
@@ -1278,15 +1323,12 @@
       ctx.scale(sc, sc);
       ctx.fillStyle = "#09080f";
 
-      // Person 1 (left — hair/ponytail + shoulder slope)
       ctx.beginPath();
       ctx.ellipse(-20, -58, 12.5, 14, -0.05, 0, Math.PI * 2);
       ctx.fill();
-      // Subtle hair tuft / loose wavy shape
       ctx.beginPath();
       ctx.ellipse(-26, -50, 7.5, 12, 0.25, 0, Math.PI * 2);
       ctx.fill();
-      // Torso sitting
       ctx.beginPath();
       ctx.moveTo(-42, 4);
       ctx.quadraticCurveTo(-40, -34, -27, -45);
@@ -1295,7 +1337,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Person 2 (right — slightly leaning in)
       ctx.beginPath();
       ctx.ellipse(15, -52, 11.8, 13.2, -0.1, 0, Math.PI * 2);
       ctx.fill();
@@ -1307,7 +1348,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Subtle tiny grass blades on left & right of bank
       ctx.strokeStyle = "#09080f";
       ctx.lineWidth = 2;
       for (let i = -95; i <= 115; i += 24) {
@@ -1320,7 +1360,6 @@
       ctx.restore();
     }
 
-    // Fireworks styled to match ASCII / pixel aesthetic
     const FW_COLORS = [
       ["#FFF8D6", "#FFD166", "#FF9F1C"],
       ["#FFE5EC", "#FF9EAA", "#FF6B9D"],
@@ -1440,6 +1479,12 @@
       return { answered, total: cardSteps.length };
     }
 
+    function stopActiveVideo() {
+      if (!currentVideoEl) return;
+      try { currentVideoEl.pause(); } catch {}
+      currentVideoEl = null;
+    }
+
     function goToIndex(idx) {
       currentIndex = Math.max(0, Math.min(flatSteps.length - 1, idx));
       renderMain();
@@ -1472,6 +1517,7 @@
     }
 
     function renderWaiting() {
+      stopActiveVideo();
       document.getElementById("card-scrim").classList.remove("active");
       document.getElementById("chapter-nav").hidden = true;
       document.getElementById("progress-wrap").hidden = true;
@@ -1486,14 +1532,23 @@
       const dock = document.createElement("div");
       dock.className = "waiting-dock" + (waitingMinimized ? " minimized" : "");
 
+      const ws = typeof WAITING_SCREEN === "object" && WAITING_SCREEN ? WAITING_SCREEN : {
+        title: "Привет, Ксюша!",
+        sub: "Есть пару свободных минут?",
+        hint: "Можно нажимать на небо, чтобы запускать салют)",
+        acceptBtn: "Открыть →",
+        playBtn: "Позапускать салют",
+        reopenBtn: "Открыть открытку →"
+      };
+
       if (!waitingMinimized) {
         const q = document.createElement("p");
         q.className = "waiting-q";
-        q.textContent = "Привет, Ксюша! Есть пару минут?";
+        q.textContent = `${ws.title} ${ws.sub}`.trim();
 
         const sub = document.createElement("p");
         sub.className = "waiting-sub";
-        sub.textContent = "Можно нажимать на небо, чтобы запускать салют)";
+        sub.textContent = ws.hint;
 
         const row = document.createElement("div");
         row.className = "waiting-actions";
@@ -1501,7 +1556,7 @@
         const playBtn = document.createElement("button");
         playBtn.type = "button";
         playBtn.className = "wait-btn";
-        playBtn.textContent = "Позапускать салют";
+        playBtn.textContent = ws.playBtn;
         playBtn.addEventListener("click", () => {
           waitingMinimized = true;
           launchFirework(cw * 0.5, ch * 0.24);
@@ -1511,7 +1566,7 @@
         const okBtn = document.createElement("button");
         okBtn.type = "button";
         okBtn.className = "wait-btn primary";
-        okBtn.textContent = "Открыть →";
+        okBtn.textContent = ws.acceptBtn;
         okBtn.addEventListener("click", () => {
           enteredCard = true;
           currentIndex = 0;
@@ -1529,7 +1584,7 @@
         const openBtn = document.createElement("button");
         openBtn.type = "button";
         openBtn.className = "wait-btn primary";
-        openBtn.textContent = "Открыть открытку →";
+        openBtn.textContent = ws.reopenBtn;
         openBtn.addEventListener("click", () => {
           enteredCard = true;
           waitingMinimized = false;
@@ -1576,6 +1631,18 @@
       box.appendChild(st);
     }
 
+    function attachZoomToggle(tools, box, startsFull) {
+      const zoomBtn = document.createElement("button");
+      zoomBtn.type = "button";
+      zoomBtn.className = "mini-btn";
+      zoomBtn.textContent = startsFull ? "Ближе" : "Целиком";
+      zoomBtn.addEventListener("click", () => {
+        const full = box.classList.toggle("full-view");
+        zoomBtn.textContent = full ? "Ближе" : "Целиком";
+      });
+      tools.appendChild(zoomBtn);
+    }
+
     function buildMediaBox(step) {
       const polaroid = document.createElement("div");
       polaroid.className = "polaroid";
@@ -1600,20 +1667,11 @@
           if (step.cropMode === "tg-top") img.classList.add("crop-tg-top");
           if (step.cropMode === "side-bars") img.classList.add("crop-side-bars");
           if (step.cropMode === "ig-slide") img.classList.add("crop-ig-slide");
+          const startsFull = step.fitMode === "contain";
+          if (startsFull) box.classList.add("full-view");
           img.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
           box.appendChild(img);
-
-          if (step.cropMode) {
-            const zoomBtn = document.createElement("button");
-            zoomBtn.type = "button";
-            zoomBtn.className = "mini-btn";
-            zoomBtn.textContent = "Целиком";
-            zoomBtn.addEventListener("click", () => {
-              const full = box.classList.toggle("full-view");
-              zoomBtn.textContent = full ? "Ближе" : "Целиком";
-            });
-            tools.appendChild(zoomBtn);
-          }
+          attachZoomToggle(tools, box, startsFull);
         }
       } else if (step.mediaType === "gallery") {
         const validFiles = (step.files || [])
@@ -1623,6 +1681,7 @@
         if (!validFiles.length) {
           makeCozyFallback(box, step.fallbackEmoji, step.title);
         } else {
+          box.classList.add("full-view");
           const renderGalImg = (file) => {
             box.innerHTML = "";
             const img = document.createElement("img");
@@ -1767,6 +1826,19 @@
         dialog.appendChild(chip);
       }
 
+      if (step.kseniaQuote) {
+        const qChip = document.createElement("div");
+        qChip.className = "ksenia-quote-chip";
+        const qLabel = document.createElement("span");
+        qLabel.className = "ksenia-quote-label";
+        qLabel.textContent = "Твои слова:";
+        const qText = document.createElement("span");
+        qText.textContent = `«${step.kseniaQuote}»`;
+        qChip.appendChild(qLabel);
+        qChip.appendChild(qText);
+        dialog.appendChild(qChip);
+      }
+
       const cap = document.createElement("p");
       cap.className = "caption-text";
       cap.textContent = step.captionRu;
@@ -1906,6 +1978,33 @@
         if (i === 2) p.className = "letter-highlight";
         body.appendChild(p);
       });
+
+      card.appendChild(h2);
+      card.appendChild(sub);
+      card.appendChild(body);
+
+      const wallItems = Array.isArray(KSENIA_MESSAGES)
+        ? KSENIA_MESSAGES.filter((item) => item && item.showInWall && item.text)
+        : [];
+      if (wallItems.length) {
+        const wall = document.createElement("div");
+        wall.className = "ksenia-wall";
+        const wTitle = document.createElement("p");
+        wTitle.className = "ksenia-wall-title";
+        wTitle.textContent = LETTER_DATA.wallHeading || "Твои слова, которые я сохранил";
+        const wList = document.createElement("div");
+        wList.className = "ksenia-wall-list";
+        wallItems.forEach((item) => {
+          const pill = document.createElement("span");
+          pill.className = "ksenia-wall-pill";
+          pill.textContent = `«${item.text}»`;
+          wList.appendChild(pill);
+        });
+        wall.appendChild(wTitle);
+        wall.appendChild(wList);
+        card.appendChild(wall);
+      }
+
       const sign = document.createElement("div");
       sign.className = "letter-sign";
       sign.textContent = LETTER_DATA.signature;
@@ -1926,9 +2025,6 @@
 
       actions.appendChild(prevBtn);
       actions.appendChild(nextBtn);
-      card.appendChild(h2);
-      card.appendChild(sub);
-      card.appendChild(body);
       card.appendChild(sign);
       card.appendChild(actions);
       wrap.appendChild(card);
@@ -1944,13 +2040,57 @@
       h2.textContent = "С Новым 2027 годом, Ксюша!";
       const desc = document.createElement("p");
       desc.className = "caption-text";
-      desc.textContent = "Если захочешь — скопируй ответы и скинь мне в VK или Telegram, когда будет время.";
+      desc.textContent = "Если захочешь — напиши пару слов ниже, скопируй ответы и скинь мне в VK или Telegram, когда будет время.";
+
+      const noteLabel = document.createElement("label");
+      noteLabel.className = "summary-note-label";
+      noteLabel.setAttribute("for", "ksenia-final-note");
+      noteLabel.textContent = "Сообщение от тебя (по желанию):";
+
+      const noteInput = document.createElement("textarea");
+      noteInput.id = "ksenia-final-note";
+      noteInput.className = "nb-input";
+      noteInput.rows = 3;
+      noteInput.placeholder = "Любые мысли, пожелания или просто «Have a great day»...";
+      noteInput.value = answersState.kseniaMessage || "";
+
       const pre = document.createElement("div");
       pre.className = "summary-pre";
       pre.textContent = buildSummaryText();
 
+      noteInput.addEventListener("input", () => {
+        saveKseniaMessage(noteInput.value);
+        pre.textContent = buildSummaryText();
+      });
+
       const btnRow = document.createElement("div");
       btnRow.className = "actions-right";
+      const toast = document.createElement("div");
+      toast.style.minHeight = "28px";
+
+      // Tombol kirim otomatis ke Node.js muncul kalau SERVER_API_URL di message.js sudah diisi
+      if (typeof SERVER_API_URL === "string" && SERVER_API_URL.trim()) {
+        const sendBtn = document.createElement("button");
+        sendBtn.type = "button";
+        sendBtn.className = "nb-btn mint";
+        sendBtn.textContent = "Отправить мне";
+        sendBtn.addEventListener("click", async () => {
+          sendBtn.disabled = true;
+          sendBtn.textContent = "Отправляю...";
+          const res = await sendAnswersToServer();
+          sendBtn.disabled = false;
+          sendBtn.textContent = res.ok ? "Отправлено!" : "Отправить мне";
+          toast.innerHTML = "";
+          const pill = document.createElement("span");
+          pill.className = "status-toast";
+          pill.textContent = res.ok
+            ? "Готово! Ответы отправлены)"
+            : "Не вышло отправить — скопируй текст или сохрани файл.";
+          toast.appendChild(pill);
+        });
+        btnRow.appendChild(sendBtn);
+      }
+
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
       copyBtn.className = "nb-btn yellow";
@@ -1959,8 +2099,6 @@
       dlBtn.type = "button";
       dlBtn.className = "nb-btn sky";
       dlBtn.textContent = "Сохранить";
-      const toast = document.createElement("div");
-      toast.style.minHeight = "28px";
 
       copyBtn.addEventListener("click", async () => {
         const res = await copySummary();
@@ -2010,6 +2148,8 @@
       actions.appendChild(resetBtn);
       card.appendChild(h2);
       card.appendChild(desc);
+      card.appendChild(noteLabel);
+      card.appendChild(noteInput);
       card.appendChild(pre);
       card.appendChild(btnRow);
       card.appendChild(toast);
@@ -2023,20 +2163,23 @@
         return;
       }
 
+      stopActiveVideo();
       document.getElementById("card-scrim").classList.add("active");
       document.getElementById("chapter-nav").hidden = false;
       document.getElementById("progress-wrap").hidden = false;
       document.getElementById("footer-note").hidden = false;
 
-      currentVideoEl = null;
       const { chIdx, chapter, step } = flatSteps[currentIndex];
       document.documentElement.style.setProperty("--accent", chapter.accent);
 
       const targetMode = step.bgmMode || chapter.bgmMode || "calm";
       setBgmMode(targetMode);
 
-      if (step.type === "summary" || step.type === "hero") cardBgMode = "sunrise";
-      else cardBgMode = targetMode === "party" ? "sunset" : "twilight";
+      if (step.type === "summary" || step.type === "hero") {
+        cardBgMode = "sunrise";
+      } else {
+        cardBgMode = step.skyMode || chapter.skyMode || (targetMode === "party" ? "festive" : "twilight");
+      }
 
       if (lastChapterId !== chapter.id) {
         const shouldAuto = lastChapterId !== null && soundEnabled && chapter.voiceKey;
