@@ -121,14 +121,20 @@
       margin-top: 14px;
     }
 
-    #sky-canvas {
+    #sky-canvas,
+    #cozy-world-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 0;
-      display: block;
       pointer-events: none;
+    }
+    #sky-canvas { display: block; }
+    #cozy-world-canvas {
+      display: none;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
 
     .card-scrim {
@@ -806,6 +812,7 @@
   </div>
 
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <canvas id="cozy-world-canvas" aria-hidden="true"></canvas>
   <div id="card-scrim" class="card-scrim"></div>
 
   <div class="app-shell">
@@ -831,8 +838,8 @@
     </footer>
   </div>
 
-  <script src="answers-and-assets.js?v=3"></script>
-  <script src="message.js?v=3"></script>
+  <script src="answers-and-assets.js?v=5"></script>
+  <script src="message.js?v=5"></script>
   <script>
     const safeSrc = (path) => (path ? encodeURI(path) : "");
 
@@ -989,10 +996,12 @@
     }
 
     // ======================================================
-    // 2. SUNRISE HALFTONE MOSAIC SCENE
+    // 2. SUNRISE HALFTONE MOSAIC + PIXEL ART COZY SCENE (СТАРТ -> ПИСЬМО)
     // ======================================================
     const canvas = document.getElementById("sky-canvas");
     const ctx = canvas.getContext("2d");
+    const cozyCanvas = document.getElementById("cozy-world-canvas");
+    const cctx = cozyCanvas.getContext("2d");
 
     const off = document.createElement("canvas");
     const octx = off.getContext("2d", { willReadFrequently: true });
@@ -1006,6 +1015,9 @@
     let waitingMinimized = false;
     let cardBgMode = "sunrise";
     let fireworkCount = 0;
+
+    let cwPx = 192, chPx = 108;
+    let cozySnow = [], cozyStars = [], cozyFireflies = [], cozyConfetti = [];
 
     let patLight = null;
     let patDark = null;
@@ -1028,6 +1040,173 @@
       c2.fillStyle = "#2b4273";
       c2.fillRect(1, 0, 2, 2);
       patDark = ctx.createPattern(p2, "repeat");
+    }
+
+    function initCozyWorld() {
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      chPx = 108;
+      cwPx = Math.max(128, Math.round(chPx * (vw / vh)));
+      cozyCanvas.width = cwPx;
+      cozyCanvas.height = chPx;
+
+      cozySnow = Array.from({ length: 48 }, () => ({
+        x: Math.random() * cwPx,
+        y: Math.random() * chPx,
+        vy: 0.14 + Math.random() * 0.25,
+        vx: (Math.random() - 0.5) * 0.14,
+        size: Math.random() > 0.8 ? 2 : 1
+      }));
+
+      cozyStars = Array.from({ length: 34 }, () => ({
+        x: Math.floor(Math.random() * cwPx),
+        y: Math.floor(Math.random() * (chPx * 0.52)),
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      cozyFireflies = Array.from({ length: 10 }, (_, i) => ({
+        baseX: Math.floor(cwPx * (0.14 + (i % 5) * 0.18)),
+        baseY: Math.floor(chPx * (0.62 + (i % 3) * 0.08)),
+        phase: i * 1.1
+      }));
+
+      cozyConfetti = Array.from({ length: 28 }, (_, i) => ({
+        x: Math.random() * cwPx,
+        y: Math.random() * chPx,
+        vy: 0.22 + Math.random() * 0.35,
+        vx: (Math.random() - 0.5) * 0.22,
+        color: ["#FFD166", "#FF9EAA", "#72D6C9", "#A8D8FF"][i % 4]
+      }));
+    }
+
+    function drawPxPine(x, groundY, h, bodyCol, shadeCol) {
+      cctx.fillStyle = "#3B261D";
+      cctx.fillRect(x, groundY - 3, 2, 4);
+      for (let i = 0; i < h; i++) {
+        const halfW = Math.max(1, Math.floor((h - i) * 0.7));
+        const y = groundY - 5 - i * 2;
+        cctx.fillStyle = bodyCol;
+        cctx.fillRect(x - halfW, y, halfW * 2 + 1, 2);
+        cctx.fillStyle = shadeCol;
+        cctx.fillRect(x, y, halfW + 1, 2);
+      }
+    }
+
+    function drawCozyPixelScene(now) {
+      const party = currentBgmMode === "party";
+      let skyTop = "#121933", skyMid = "#1D294D", hillCol = "#26345C", hillEdge = "#44588A", treeMain = "#1D4E48", treeShade = "#2E6E64";
+
+      if (party) {
+        skyTop = "#2A1B3D";
+        skyMid = "#472759";
+        hillCol = "#392F59";
+        hillEdge = "#685894";
+        treeMain = "#265C59";
+        treeShade = "#3D8C82";
+      } else if (cardBgMode === "sunrise") {
+        skyTop = "#243763";
+        skyMid = "#5B4B78";
+        hillCol = "#29395E";
+        hillEdge = "#5E74A8";
+        treeMain = "#21524C";
+        treeShade = "#36786E";
+      } else if (cardBgMode === "sunset") {
+        skyTop = "#231B3B";
+        skyMid = "#5E3354";
+        hillCol = "#33264A";
+        hillEdge = "#7D5278";
+        treeMain = "#1F4749";
+        treeShade = "#326B6B";
+      }
+
+      cctx.fillStyle = skyTop;
+      cctx.fillRect(0, 0, cwPx, chPx);
+      cctx.fillStyle = skyMid;
+      cctx.fillRect(0, Math.floor(chPx * 0.28), cwPx, Math.floor(chPx * 0.45));
+
+      cozyStars.forEach((s, idx) => {
+        if (Math.sin(now * 0.0035 + s.phase) <= -0.15) return;
+        cctx.fillStyle = party
+          ? ["#FFD166", "#FF9EAA", "#72D6C9", "#FFF8E7"][idx % 4]
+          : "#FFF6D6";
+        cctx.fillRect(s.x, s.y, 1, 1);
+      });
+
+      const moonX = cwPx - 28;
+      const moonY = 13;
+      cctx.fillStyle = cardBgMode === "sunset" ? "#FFB58A" : "#FFE9A8";
+      cctx.fillRect(moonX, moonY, 8, 8);
+      cctx.fillStyle = skyTop;
+      cctx.fillRect(moonX + 4, moonY + 1, 4, 5);
+
+      const glowPulse = 0.75 + 0.25 * Math.sin(now * 0.003);
+      const groundY = Math.floor(chPx * 0.76);
+
+      cctx.fillStyle = hillCol;
+      cctx.fillRect(0, groundY, cwPx, chPx - groundY);
+      cctx.fillStyle = hillEdge;
+      cctx.fillRect(0, groundY, cwPx, 2);
+
+      drawPxPine(14, groundY, 8, treeMain, treeShade);
+      drawPxPine(26, groundY + 1, 6, treeMain, treeShade);
+      drawPxPine(38, groundY, 9, treeMain, treeShade);
+      drawPxPine(cwPx - 42, groundY, 8, treeMain, treeShade);
+      drawPxPine(cwPx - 26, groundY + 1, 7, treeMain, treeShade);
+      drawPxPine(cwPx - 14, groundY, 6, treeMain, treeShade);
+
+      const hx = Math.floor(cwPx * 0.5) - 12;
+      const hy = groundY - 13;
+      cctx.fillStyle = "#3D2B28";
+      cctx.fillRect(hx, hy, 24, 13);
+      cctx.fillStyle = "#241921";
+      cctx.fillRect(hx - 2, hy - 3, 28, 3);
+      cctx.fillRect(hx, hy - 5, 24, 2);
+
+      const smokeFrame = Math.floor(now / 550) % 4;
+      cctx.fillStyle = "rgba(235, 242, 255, 0.45)";
+      for (let k = 0; k < 3; k++) {
+        const sy = hy - 8 - k * 3 - ((smokeFrame + k) % 2);
+        const sx = hx + 18 + ((k + smokeFrame) % 2);
+        cctx.fillRect(sx, sy, 2, 2);
+      }
+
+      cctx.fillStyle = glowPulse > 0.85 ? "#FFE07D" : "#FFD166";
+      cctx.fillRect(hx + 4, hy + 4, 5, 4);
+      cctx.fillRect(hx + 15, hy + 4, 5, 4);
+      cctx.fillStyle = "#3D2B28";
+      cctx.fillRect(hx + 6, hy + 4, 1, 4);
+      cctx.fillRect(hx + 17, hy + 4, 1, 4);
+
+      cozyFireflies.forEach((f, i) => {
+        const fx = Math.round(f.baseX + Math.sin(now * 0.0012 + f.phase) * 5);
+        const fy = Math.round(f.baseY + Math.cos(now * 0.0015 + f.phase) * 2);
+        const on = Math.sin(now * 0.004 + f.phase) > 0.1;
+        if (!on) return;
+        cctx.fillStyle = party ? ["#FF9EAA", "#FFD166", "#72D6C9"][i % 3] : "#FFE599";
+        cctx.fillRect(fx, fy, 1, 1);
+      });
+
+      cozySnow.forEach((fl) => {
+        fl.y += fl.vy;
+        fl.x += fl.vx + Math.sin(now * 0.001 + fl.y * 0.1) * 0.05;
+        if (fl.y > chPx) { fl.y = -2; fl.x = Math.random() * cwPx; }
+        if (fl.x < 0) fl.x = cwPx;
+        if (fl.x > cwPx) fl.x = 0;
+        cctx.fillStyle = "#EDF6FF";
+        cctx.fillRect(Math.floor(fl.x), Math.floor(fl.y), fl.size, fl.size);
+      });
+
+      if (party) {
+        cozyConfetti.forEach((cf) => {
+          cf.y += cf.vy;
+          cf.x += cf.vx + Math.cos(now * 0.003 + cf.y * 0.15) * 0.12;
+          if (cf.y > chPx) { cf.y = -2; cf.x = Math.random() * cwPx; }
+          if (cf.x < 0) cf.x = cwPx;
+          if (cf.x > cwPx) cf.x = 0;
+          cctx.fillStyle = cf.color;
+          cctx.fillRect(Math.floor(cf.x), Math.floor(cf.y), 2, 1);
+        });
+      }
     }
 
     function initCanvas() {
@@ -1075,6 +1254,7 @@
       }));
 
       buildHalftonePatterns();
+      initCozyWorld();
     }
 
     const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -1525,17 +1705,26 @@
     }
 
     function renderLoop(now) {
-      const state = getSceneState(now);
-      ctx.fillStyle = "#09080f";
-      ctx.fillRect(0, 0, cw, ch);
+      if (enteredCard) {
+        canvas.style.display = "none";
+        cozyCanvas.style.display = "block";
+        drawCozyPixelScene(now);
+      } else {
+        cozyCanvas.style.display = "none";
+        canvas.style.display = "block";
 
-      paintOffscreenSky(state, now);
-      drawHalftoneOverlay(state);
-      drawStars(state, now);
-      drawBirds(state, now);
-      drawZeroAndSun(state);
-      drawFireworks();
-      drawSilhouettes();
+        const state = getSceneState(now);
+        ctx.fillStyle = "#09080f";
+        ctx.fillRect(0, 0, cw, ch);
+
+        paintOffscreenSky(state, now);
+        drawHalftoneOverlay(state);
+        drawStars(state, now);
+        drawBirds(state, now);
+        drawZeroAndSun(state);
+        drawFireworks();
+        drawSilhouettes();
+      }
 
       requestAnimationFrame(renderLoop);
     }
@@ -1738,6 +1927,41 @@
       titleEl.textContent = step.title;
       tools.appendChild(titleEl);
 
+      const attachVideo = (file) => {
+        box.innerHTML = "";
+        box.classList.remove("is-fallback");
+        const video = document.createElement("video");
+        video.src = safeSrc(file);
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "none";
+        video.muted = Boolean(step.mutedDefault);
+        currentVideoEl = video;
+
+        if (step.startAtSeconds) {
+          let soughtOnce = false;
+          const applyStart = () => {
+            if (!soughtOnce && video.currentTime < step.startAtSeconds) {
+              try { video.currentTime = step.startAtSeconds; soughtOnce = true; } catch {}
+            }
+          };
+          video.addEventListener("loadedmetadata", applyStart);
+          video.addEventListener("play", applyStart);
+        }
+
+        const syncDuck = () => {
+          if (!soundEnabled || activeVoice) return;
+          if (!video.paused && !video.muted) fadeAudio(getActiveBgm(), 0.05, 220);
+          else fadeAudio(getActiveBgm(), NORMAL_VOL[currentBgmMode], 400);
+        };
+        video.addEventListener("play", syncDuck);
+        video.addEventListener("pause", syncDuck);
+        video.addEventListener("ended", syncDuck);
+        video.addEventListener("volumechange", syncDuck);
+        video.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
+        box.appendChild(video);
+      };
+
       if (step.mediaType === "image") {
         if (!step.file) {
           makeCozyFallback(box, step.fallbackEmoji, step.title);
@@ -1759,7 +1983,11 @@
         if (!validFiles.length) {
           makeCozyFallback(box, step.fallbackEmoji, step.title);
         } else {
-          const renderGalImg = (file) => {
+          const renderGalItem = (file) => {
+            if (/\.(mp4|mov|webm)$/i.test(file)) {
+              attachVideo(file);
+              return;
+            }
             box.innerHTML = "";
             box.classList.remove("is-fallback");
             const img = document.createElement("img");
@@ -1770,7 +1998,7 @@
             img.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
             box.appendChild(img);
           };
-          renderGalImg(validFiles[0].file);
+          renderGalItem(validFiles[0].file);
           if (validFiles.length > 1) {
             const tabRow = document.createElement("div");
             tabRow.className = "tab-row";
@@ -1780,7 +2008,7 @@
               tb.className = "mini-btn" + (idx === 0 ? " active" : "");
               tb.textContent = item.label;
               tb.addEventListener("click", () => {
-                renderGalImg(item.file);
+                renderGalItem(item.file);
                 tabRow.querySelectorAll(".mini-btn").forEach((el, k) => el.classList.toggle("active", k === idx));
               });
               tabRow.appendChild(tb);
@@ -1792,37 +2020,7 @@
         if (!step.file) {
           makeCozyFallback(box, step.fallbackEmoji, step.title);
         } else {
-          box.classList.remove("is-fallback");
-          const video = document.createElement("video");
-          video.src = safeSrc(step.file);
-          video.controls = true;
-          video.playsInline = true;
-          video.preload = "none";
-          video.muted = Boolean(step.mutedDefault);
-          currentVideoEl = video;
-
-          if (step.startAtSeconds) {
-            let soughtOnce = false;
-            const applyStart = () => {
-              if (!soughtOnce && video.currentTime < step.startAtSeconds) {
-                try { video.currentTime = step.startAtSeconds; soughtOnce = true; } catch {}
-              }
-            };
-            video.addEventListener("loadedmetadata", applyStart);
-            video.addEventListener("play", applyStart);
-          }
-
-          const syncDuck = () => {
-            if (!soundEnabled || activeVoice) return;
-            if (!video.paused && !video.muted) fadeAudio(getActiveBgm(), 0.05, 220);
-            else fadeAudio(getActiveBgm(), NORMAL_VOL[currentBgmMode], 400);
-          };
-          video.addEventListener("play", syncDuck);
-          video.addEventListener("pause", syncDuck);
-          video.addEventListener("ended", syncDuck);
-          video.addEventListener("volumechange", syncDuck);
-          video.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
-          box.appendChild(video);
+          attachVideo(step.file);
         }
       } else {
         makeCozyFallback(box, step.sticker || "✨", step.stickerSub || step.title);
