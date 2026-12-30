@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ксюша — Новый год 2027 ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1E1B2E;
+      --cream: #FFF8E7;
+      --cream-alt: #FFF1D0;
+      --yellow: #FFD166;
+      --pink: #FF9EAA;
+      --mint: #72D6C9;
+      --tangerine: #FF8A5B;
+      --sky: #A8D8FF;
+      --paper-dark: #2C2745;
+      --shadow: 5px 5px 0 var(--ink);
+      --shadow-sm: 3px 3px 0 var(--ink);
+      --border: 3px solid var(--ink);
+      --accent: var(--yellow);
+      --font-pixel: "Press Start 2P", "Courier New", monospace;
+      --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: #1F2442;
+      overflow-x: hidden;
+    }
+
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px 20px;
+      max-width: 1120px;
+      margin: 0 auto;
+      gap: 12px;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cream);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-family: var(--font-pixel);
+      font-size: 0.62rem;
+      line-height: 1.3;
+      transform: rotate(-1deg);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      font-family: var(--font-pixel);
+      font-size: 0.56rem;
+      background: var(--mint);
+      color: var(--ink);
+      transition: background 0.3s ease;
+    }
+
+    .mode-pill.is-party {
+      background: var(--tangerine);
+    }
+
+    .nb-btn {
+      appearance: none;
+      border: var(--border);
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .nb-btn:hover:not(:disabled) {
+      filter: brightness(1.03);
+    }
+
+    .nb-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .nb-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .nb-btn.yellow { background: var(--yellow); }
+    .nb-btn.pink { background: var(--pink); }
+    .nb-btn.mint { background: var(--mint); }
+    .nb-btn.sky { background: var(--sky); }
+    .nb-btn.tangerine { background: var(--tangerine); }
+    .nb-btn.pixel {
+      font-family: var(--font-pixel);
+      font-size: 0.6rem;
+      line-height: 1.4;
+      padding: 10px 12px;
+    }
+
+    /* CHAPTER NAV */
+    .chapter-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chapter-nav::-webkit-scrollbar { display: none; }
+
+    .chap-pill {
+      flex: 0 0 auto;
+      border: var(--border);
+      background: rgba(255, 248, 231, 0.88);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: var(--font-pixel);
+      font-size: 0.54rem;
+      line-height: 1.4;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.08s ease, background 0.2s ease;
+    }
+
+    .chap-pill.active {
+      background: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    /* PROGRESS */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 12px;
+      background: var(--cream-alt);
+      border: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.35s ease, background 0.3s ease;
+    }
+    .progress-label {
+      font-family: var(--font-pixel);
+      font-size: 0.54rem;
+      color: var(--cream);
+      text-shadow: 2px 2px 0 var(--ink);
+      white-space: nowrap;
+    }
+
+    /* MAIN STAGE */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      animation: fadeUp 0.28s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel {
+      background: var(--cream);
+      border: 4px solid var(--ink);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .sticker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      border: var(--border);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: var(--font-pixel);
+      font-size: 0.56rem;
+      line-height: 1.4;
+      transform: rotate(-1.5deg);
+      margin-bottom: 10px;
+    }
+
+    .highlight-chip {
+      display: inline-block;
+      background: var(--pink);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    /* HERO */
+    .hero-card {
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .hero-year {
+      font-family: var(--font-pixel);
+      font-size: clamp(1.5rem, 5vw, 2.7rem);
+      color: var(--ink);
+      background: var(--yellow);
+      border: 4px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 14px;
+      transform: rotate(-1.5deg);
+      margin: 10px 0 18px;
+    }
+    .hero-title {
+      font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+      font-weight: 900;
+      margin: 4px 0 10px;
+    }
+    .hero-sub {
+      font-size: 1rem;
+      line-height: 1.55;
+      margin: 0 auto 20px;
+      max-width: 540px;
+      font-weight: 700;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* VOICE BAR */
+    .voice-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--cream-alt);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 14px;
+      padding: 9px 12px;
+    }
+    .voice-title {
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .voice-sub {
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0.82;
+    }
+
+    /* CARD LAYOUT (landscape 2-col, portrait stacked) */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 820px) {
+      .card-grid {
+        grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.12fr);
+        gap: 18px;
+      }
+      .media-panel {
+        position: sticky;
+        top: 14px;
+      }
+    }
+
+    /* POLAROID MEDIA FRAME */
+    .polaroid {
+      background: #FFFFFF;
+      border: 4px solid var(--ink);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 12px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .media-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 430px;
+      background: var(--paper-dark);
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-box img,
+    .media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease, object-fit 0.2s ease;
+    }
+
+    .media-box img.crop-tg-top {
+      object-position: center 48%;
+      transform: scale(1.24);
+    }
+
+    .media-box img.crop-side-bars {
+      object-position: center center;
+      transform: scale(1.26);
+    }
+
+    .media-box img.crop-ig-slide {
+      object-position: center 46%;
+      transform: scale(1.16);
+    }
+
+    .media-box.full-view img {
+      object-fit: contain !important;
+      transform: none !important;
+      background: var(--paper-dark);
+    }
+
+    .media-fallback {
+      color: var(--cream);
+      text-align: center;
+      padding: 20px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .sticker-stage {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #272B4C 0%, #463A63 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      color: var(--cream);
+    }
+
+    .sticker-emoji {
+      font-size: clamp(3.2rem, 8vw, 4.6rem);
+      filter: drop-shadow(4px 4px 0 var(--ink));
+      animation: floatGentle 3s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .sticker-caption {
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .media-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .polaroid-title {
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .media-note {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4B4666;
+    }
+
+    .tab-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 2px solid var(--ink);
+      background: var(--cream-alt);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .mini-btn.active {
+      background: var(--accent);
+    }
+
+    /* DIALOG / QUESTION PANEL */
+    .caption-text {
+      font-size: 0.98rem;
+      line-height: 1.55;
+      margin: 0 0 14px;
+      font-weight: 700;
+      color: #2A2540;
+    }
+
+    .question-box {
+      background: var(--cream-alt);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1.04rem;
+      font-weight: 900;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      justify-content: flex-start;
+      width: 100%;
+      background: #FFFFFF;
+      font-size: 0.94rem;
+      line-height: 1.38;
+      padding: 11px 14px;
+    }
+
+    .opt-btn.selected {
+      background: var(--accent);
+      box-shadow: 2px 2px 0 var(--ink);
+      transform: translate(1px, 1px);
+    }
+
+    .custom-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .custom-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #4A4465;
+    }
+
+    .nb-input {
+      width: 100%;
+      border: var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #FFFFFF;
+      box-shadow: inset 2px 2px 0 rgba(30, 27, 46, 0.08);
+    }
+
+    .nb-input:focus {
+      outline: 3px solid var(--sky);
+    }
+
+    .reply-bubble {
+      background: #E8FFF9;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      line-height: 1.45;
+      animation: fadeUp 0.2s ease;
+    }
+    .reply-author {
+      font-family: var(--font-pixel);
+      font-size: 0.54rem;
+      margin-bottom: 5px;
+      display: block;
+      color: #165E55;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 2px dashed rgba(30, 27, 46, 0.25);
+    }
+
+    .actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* LETTER */
+    .letter-card {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 22px;
+    }
+    .letter-card h2 {
+      font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+      font-weight: 900;
+      margin: 6px 0 4px;
+    }
+    .letter-sub {
+      font-weight: 800;
+      color: #554C75;
+      margin: 0 0 16px;
+      font-size: 1.05rem;
+    }
+    .letter-body p {
+      font-size: 1.02rem;
+      line-height: 1.7;
+      font-weight: 700;
+      margin: 0 0 14px;
+    }
+    .letter-highlight {
+      background: var(--cream-alt);
+      border-left: 6px solid var(--pink);
+      border-top: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+    .letter-sign {
+      font-weight: 900;
+      font-size: 1.08rem;
+      margin-top: 16px;
+      text-align: right;
+    }
+
+    /* SUMMARY */
+    .summary-card {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 22px 20px;
+    }
+    .summary-pre {
+      background: #FFFFFF;
+      border: var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+      margin: 12px 0 14px;
+    }
+    .status-toast {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 12px;
+      background: var(--mint);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 0.86rem;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--cream);
+      text-shadow: 2px 2px 0 var(--ink);
+      opacity: 0.9;
+      padding-top: 4px;
+    }
+
+    @media (max-width: 520px) {
+      .panel { padding: 14px; }
+      .letter-card, .summary-card { padding: 16px 14px; }
+      .nb-btn { font-size: 0.88rem; padding: 9px 12px; }
+      .card-actions { flex-direction: column; align-items: stretch; }
+      .actions-right { width: 100%; }
+      .actions-right .nb-btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-tag">✨ NY 2027 // 🇮🇩🤝🇷🇺</div>
+      <div class="top-controls">
+        <span id="mode-pill" class="mode-pill">♪ CALM</span>
+        <button id="sound-toggle" class="nb-btn yellow pixel" type="button">SOUND: OFF</button>
+      </div>
+    </header>
+
+    <nav id="chapter-nav" class="chapter-nav" aria-label="Главы"></nav>
+
+    <div class="progress-wrap">
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <div id="progress-label" class="progress-label">0 / 0</div>
+    </div>
+
+    <main id="stage" class="stage"></main>
+
+    <footer class="footer-note">
+      «Два берега, одна река» — сделано с теплом специально для Ксюши
+    </footer>
+  </div>
+
+  <script src="answers-and-assets.js"></script>
+  <script>
+    // ======================================================
+    // 1. AUDIO ENGINE (Auto-Crossfade Calm/Party + Ducking)
+    // ======================================================
+    const bgmCalmEl = new Audio(AUDIO_FILES.bgmCalm);
+    const bgmPartyEl = new Audio(AUDIO_FILES.bgmParty);
+    bgmCalmEl.loop = true;
+    bgmPartyEl.loop = true;
+    bgmCalmEl.preload = "auto";
+    bgmPartyEl.preload = "auto";
+
+    let soundEnabled = false;
+    let currentBgmMode = "calm";
+    let activeVoice = null;
+    let currentVideoEl = null;
+
+    const NORMAL_VOL = { calm: 0.34, party: 0.22 };
+
+    function getActiveBgm() {
+      return currentBgmMode === "party" ? bgmPartyEl : bgmCalmEl;
+    }
+
+    function fadeAudio(audio, targetVol, durationMs = 550) {
+      const token = (audio._fadeToken || 0) + 1;
+      audio._fadeToken = token;
+
+      if (targetVol > 0 && audio.paused && soundEnabled) {
+        audio.volume = 0;
+        audio.play().catch(() => {});
+      }
+
+      const startVol = audio.volume;
+      const startTime = performance.now();
+
+      function tick(now) {
+        if (audio._fadeToken !== token) return;
+        const p = Math.min((now - startTime) / durationMs, 1);
+        audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
+        if (p < 1) {
+          requestAnimationFrame(tick);
+        } else if (targetVol === 0) {
+          audio.pause();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function updateModePill() {
+      const pill = document.getElementById("mode-pill");
+      pill.textContent = currentBgmMode === "party" ? "♪ PARTY" : "♪ CALM";
+      pill.classList.toggle("is-party", currentBgmMode === "party");
+    }
+
+    function setBgmMode(mode) {
+      currentBgmMode = mode === "party" ? "party" : "calm";
+      updateModePill();
+      if (!soundEnabled) return;
+
+      const ducked = Boolean(activeVoice) || (currentVideoEl && !currentVideoEl.paused && !currentVideoEl.muted);
+      const calmTarget = currentBgmMode === "calm" ? (ducked ? 0.06 : NORMAL_VOL.calm) : 0;
+      const partyTarget = currentBgmMode === "party" ? (ducked ? 0.05 : NORMAL_VOL.party) : 0;
+      fadeAudio(bgmCalmEl, calmTarget, 650);
+      fadeAudio(bgmPartyEl, partyTarget, 650);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("sound-toggle");
+      btn.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+      btn.classList.toggle("mint", soundEnabled);
+      btn.classList.toggle("yellow", !soundEnabled);
+
+      if (soundEnabled) {
+        setBgmMode(currentBgmMode);
+      } else {
+        fadeAudio(bgmCalmEl, 0, 260);
+        fadeAudio(bgmPartyEl, 0, 260);
+        if (activeVoice) {
+          activeVoice.pause();
+          activeVoice.currentTime = 0;
+          activeVoice = null;
+        }
+      }
+    }
+
+    function playChapterVoice(voiceKey, manual = false) {
+      const src = AUDIO_FILES.voices[voiceKey];
+      if (!src) return;
+      if (!soundEnabled && !manual) return;
+      if (manual && !soundEnabled) toggleSound();
+
+      if (activeVoice) {
+        activeVoice.pause();
+        activeVoice.currentTime = 0;
+        activeVoice = null;
+      }
+
+      const bgm = getActiveBgm();
+      if (soundEnabled) fadeAudio(bgm, 0.06, 220);
+
+      const voice = new Audio(src);
+      voice.volume = 1;
+      activeVoice = voice;
+
+      const restore = () => {
+        if (activeVoice !== voice) return;
+        activeVoice = null;
+        if (soundEnabled) fadeAudio(getActiveBgm(), NORMAL_VOL[currentBgmMode], 450);
+      };
+
+      voice.addEventListener("ended", restore);
+      voice.addEventListener("error", restore);
+      voice.play().catch(restore);
+    }
+
+    // ======================================================
+    // 2. COZY 2D PIXEL ART CANVAS (Sunrise / Twilight Sky)
+    // ======================================================
+    const canvas = document.getElementById("sky-canvas");
+    const ctx = canvas.getContext("2d");
+    let cw = 0, ch = 0, pxSize = 5;
+    let stars = [], snow = [];
+    let skyMode = "calm"; // calm | party | sunrise
+
+    function initCanvas() {
+      cw = canvas.width = window.innerWidth;
+      ch = canvas.height = window.innerHeight;
+      pxSize = cw < 640 ? 4 : 5;
+
+      stars = Array.from({ length: cw < 640 ? 38 : 65 }, () => ({
+        x: Math.floor((Math.random() * cw) / pxSize) * pxSize,
+        y: Math.floor((Math.random() * ch * 0.65) / pxSize) * pxSize,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.001 + Math.random() * 0.002,
+        big: Math.random() > 0.8
+      }));
+
+      snow = Array.from({ length: cw < 640 ? 28 : 48 }, () => ({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        vy: 0.25 + Math.random() * 0.55,
+        vx: -0.15 + Math.random() * 0.3,
+        size: Math.random() > 0.65 ? pxSize * 1.4 : pxSize
+      }));
+    }
+
+    function drawPixelSky(time) {
+      let stops;
+      if (skyMode === "sunrise") {
+        stops = ["#242347", "#4D3566", "#9D537B", "#F29C79", "#FFD98E"];
+      } else if (skyMode === "party") {
+        stops = ["#1F2041", "#3D2B56", "#743C68", "#C86D5C", "#F6B87A"];
+      } else {
+        stops = ["#171C36", "#232A4F", "#343662", "#4E416E", "#6E557B"];
+      }
+
+      const bandH = ch / stops.length;
+      stops.forEach((color, idx) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, Math.floor(idx * bandH), cw, Math.ceil(bandH) + 2);
+      });
+
+      // Soft horizon sun glow in sunrise / opening / ending
+      if (skyMode === "sunrise" || skyMode === "party") {
+        const sunX = Math.floor((cw * 0.5) / pxSize) * pxSize;
+        const sunY = Math.floor((ch * 0.78) / pxSize) * pxSize;
+        const radius = Math.min(cw, ch) * (skyMode === "sunrise" ? 0.16 : 0.1);
+        ctx.fillStyle = "rgba(255, 224, 130, 0.22)";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, radius * 1.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = skyMode === "sunrise" ? "#FFE082" : "#FFBE7B";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Twinkling pixel stars
+      stars.forEach((s) => {
+        const alpha = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+        ctx.fillStyle = `rgba(255, 248, 220, ${alpha.toFixed(2)})`;
+        ctx.fillRect(s.x, s.y, s.big ? pxSize * 1.6 : pxSize, s.big ? pxSize * 1.6 : pxSize);
+      });
+
+      // Cozy pixel skyline silhouette at bottom
+      const baseY = ch;
+      ctx.fillStyle = "#1E1B2E";
+      const stepW = pxSize * 6;
+      const count = Math.ceil(cw / stepW) + 1;
+      for (let i = 0; i < count; i++) {
+        const hBlocks = ((i * 7 + 3) % 5) + 2;
+        const h = hBlocks * pxSize * 3;
+        const x = i * stepW;
+        ctx.fillRect(x, baseY - h, stepW + 1, h);
+
+        // Warm little pixel windows
+        if (i % 2 === 0 && hBlocks >= 4) {
+          ctx.fillStyle = (i + Math.floor(time / 4000)) % 3 === 0 ? "#FFD166" : "#FFBE7B";
+          ctx.fillRect(x + pxSize * 2, baseY - h + pxSize * 3, pxSize * 1.5, pxSize * 1.5);
+          ctx.fillStyle = "#1E1B2E";
+        }
+      }
+
+      // Drifting soft pixel snow
+      ctx.fillStyle = "rgba(255, 248, 231, 0.75)";
+      snow.forEach((fl) => {
+        fl.y += fl.vy;
+        fl.x += fl.vx + Math.sin(time * 0.001 + fl.y * 0.02) * 0.12;
+        if (fl.y > ch + 10) {
+          fl.y = -8;
+          fl.x = Math.random() * cw;
+        }
+        if (fl.x < -10) fl.x = cw + 6;
+        if (fl.x > cw + 10) fl.x = -6;
+        const sx = Math.floor(fl.x / pxSize) * pxSize;
+        const sy = Math.floor(fl.y / pxSize) * pxSize;
+        ctx.fillRect(sx, sy, fl.size, fl.size);
+      });
+
+      requestAnimationFrame(drawPixelSky);
+    }
+
+    window.addEventListener("resize", initCanvas);
+    initCanvas();
+    requestAnimationFrame(drawPixelSky);
+
+    // ======================================================
+    // 3. STATE & LINEAR NAVIGATION INDEX
+    // ======================================================
+    const flatSteps = [];
+    CHAPTERS.forEach((ch, chIdx) => {
+      ch.steps.forEach((step, stIdx) => {
+        flatSteps.push({ chIdx, stIdx, chapter: ch, step });
+      });
+    });
+
+    let currentIndex = 0;
+    let lastChapterId = null;
+
+    function getStepKey(step) {
+      return step.id || step.type;
+    }
+
+    function getSavedEntry(step) {
+      if (step.type !== "card") return null;
+      return (answersState[step.section] && answersState[step.section][step.id]) || null;
+    }
+
+    function countAnsweredCards() {
+      const cardSteps = flatSteps.filter((f) => f.step.type === "card");
+      const answered = cardSteps.filter((f) => Boolean(getSavedEntry(f.step))).length;
+      return { answered, total: cardSteps.length };
+    }
+
+    function goToIndex(idx) {
+      currentIndex = Math.max(0, Math.min(flatSteps.length - 1, idx));
+      renderCurrent();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function jumpToChapter(chIdx) {
+      const idx = flatSteps.findIndex((f) => f.chIdx === chIdx);
+      if (idx >= 0) goToIndex(idx);
+    }
+
+    function renderNav(activeChIdx) {
+      const nav = document.getElementById("chapter-nav");
+      nav.innerHTML = "";
+      CHAPTERS.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chap-pill" + (idx === activeChIdx ? " active" : "");
+        btn.textContent = ch.navLabel;
+        btn.addEventListener("click", () => jumpToChapter(idx));
+        nav.appendChild(btn);
+      });
+    }
+
+    function updateProgress() {
+      const pct = ((currentIndex + 1) / flatSteps.length) * 100;
+      document.getElementById("progress-fill").style.width = `${pct.toFixed(1)}%`;
+      const { answered, total } = countAnsweredCards();
+      document.getElementById("progress-label").textContent = `${currentIndex + 1}/${flatSteps.length} · ${answered}/${total} отв.`;
+    }
+
+    function createVoiceBanner(chapter) {
+      const wrap = document.createElement("div");
+      wrap.className = "voice-banner";
+
+      const left = document.createElement("div");
+      const title = document.createElement("div");
+      title.className = "voice-title";
+      title.textContent = `🎙️ ${chapter.voiceLabel}`;
+      const sub = document.createElement("div");
+      sub.className = "voice-sub";
+      sub.textContent = chapter.introSub;
+      left.appendChild(title);
+      left.appendChild(sub);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nb-btn yellow pixel";
+      btn.textContent = "▶ ГОЛОС";
+      btn.addEventListener("click", () => playChapterVoice(chapter.voiceKey, true));
+
+      wrap.appendChild(left);
+      wrap.appendChild(btn);
+      return wrap;
+    }
+
+    function renderHero(chapter) {
+      const panel = document.createElement("section");
+      panel.className = "panel hero-card";
+
+      const badge = document.createElement("div");
+      badge.className = "sticker-badge";
+      badge.textContent = chapter.badge;
+
+      const year = document.createElement("div");
+      year.className = "hero-year";
+      year.textContent = "2026 → 2027";
+
+      const h1 = document.createElement("h1");
+      h1.className = "hero-title";
+      h1.textContent = chapter.introTitle;
+
+      const p = document.createElement("p");
+      p.className = "hero-sub";
+      p.textContent = chapter.introSub;
+
+      const actions = document.createElement("div");
+      actions.className = "hero-actions";
+
+      const startBtn = document.createElement("button");
+      startBtn.type = "button";
+      startBtn.className = "nb-btn yellow";
+      startBtn.textContent = "Открыть с музыкой ♪";
+      startBtn.addEventListener("click", () => {
+        if (!soundEnabled) toggleSound();
+        playChapterVoice(chapter.voiceKey, true);
+        goToIndex(1);
+      });
+
+      const silentBtn = document.createElement("button");
+      silentBtn.type = "button";
+      silentBtn.className = "nb-btn";
+      silentBtn.textContent = "Просто полистать →";
+      silentBtn.addEventListener("click", () => goToIndex(1));
+
+      actions.appendChild(startBtn);
+      actions.appendChild(silentBtn);
+
+      panel.appendChild(badge);
+      panel.appendChild(document.createElement("br"));
+      panel.appendChild(year);
+      panel.appendChild(h1);
+      panel.appendChild(p);
+      panel.appendChild(actions);
+      return panel;
+    }
+
+    function buildMediaBox(step) {
+      const polaroid = document.createElement("div");
+      polaroid.className = "polaroid";
+
+      const box = document.createElement("div");
+      box.className = "media-box";
+
+      const tools = document.createElement("div");
+      tools.className = "media-tools";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "polaroid-title";
+      titleEl.textContent = step.title;
+      tools.appendChild(titleEl);
+
+      if (step.mediaType === "image") {
+        const img = document.createElement("img");
+        img.src = step.file;
+        img.alt = step.title;
+        if (step.cropMode === "tg-top") img.classList.add("crop-tg-top");
+        if (step.cropMode === "side-bars") img.classList.add("crop-side-bars");
+        if (step.cropMode === "ig-slide") img.classList.add("crop-ig-slide");
+
+        img.addEventListener("error", () => {
+          box.innerHTML = "";
+          const fb = document.createElement("div");
+          fb.className = "media-fallback";
+          fb.textContent = `Файл не найден рядом с index.html: ${step.file}`;
+          box.appendChild(fb);
+        });
+        box.appendChild(img);
+
+        if (step.cropMode) {
+          const zoomBtn = document.createElement("button");
+          zoomBtn.type = "button";
+          zoomBtn.className = "mini-btn";
+          zoomBtn.textContent = "🔍 Целиком";
+          zoomBtn.addEventListener("click", () => {
+            const full = box.classList.toggle("full-view");
+            zoomBtn.textContent = full ? "✂️ Обрезать UI" : "🔍 Целиком";
+          });
+          tools.appendChild(zoomBtn);
+        }
+      } else if (step.mediaType === "gallery") {
+        let activeImgIdx = 0;
+        const img = document.createElement("img");
+        img.src = step.files[0];
+        img.alt = step.title;
+        img.style.objectFit = "contain";
+        img.addEventListener("error", () => {
+          box.innerHTML = "";
+          const fb = document.createElement("div");
+          fb.className = "media-fallback";
+          fb.textContent = `Файл не найден: ${step.files[activeImgIdx]}`;
+          box.appendChild(fb);
+        });
+        box.appendChild(img);
+
+        const tabRow = document.createElement("div");
+        tabRow.className = "tab-row";
+        step.files.forEach((f, idx) => {
+          const tb = document.createElement("button");
+          tb.type = "button";
+          tb.className = "mini-btn" + (idx === 0 ? " active" : "");
+          tb.textContent = (step.fileLabels && step.fileLabels[idx]) || `Фото ${idx + 1}`;
+          tb.addEventListener("click", () => {
+            activeImgIdx = idx;
+            img.src = f;
+            tabRow.querySelectorAll(".mini-btn").forEach((el, k) => {
+              el.classList.toggle("active", k === idx);
+            });
+          });
+          tabRow.appendChild(tb);
+        });
+        tools.appendChild(tabRow);
+      } else if (step.mediaType === "video") {
+        const video = document.createElement("video");
+        video.src = step.file;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.muted = Boolean(step.mutedDefault);
+        currentVideoEl = video;
+
+        if (step.startAtSeconds) {
+          const enforceStart = () => {
+            if (video.currentTime < step.startAtSeconds) {
+              try { video.currentTime = step.startAtSeconds; } catch {}
+            }
+          };
+          video.addEventListener("loadedmetadata", enforceStart);
+          video.addEventListener("play", enforceStart);
+        }
+
+        const syncDuck = () => {
+          if (!soundEnabled || activeVoice) return;
+          if (!video.paused && !video.muted) {
+            fadeAudio(getActiveBgm(), 0.05, 220);
+          } else {
+            fadeAudio(getActiveBgm(), NORMAL_VOL[currentBgmMode], 400);
+          }
+        };
+        video.addEventListener("play", syncDuck);
+        video.addEventListener("pause", syncDuck);
+        video.addEventListener("ended", syncDuck);
+        video.addEventListener("volumechange", syncDuck);
+
+        video.addEventListener("error", () => {
+          box.innerHTML = "";
+          const fb = document.createElement("div");
+          fb.className = "media-fallback";
+          fb.textContent = `Видео не воспроизвелось (${step.file}). Если это .mov/.mp4, проверь формат в браузере телефона.`;
+          box.appendChild(fb);
+        });
+        box.appendChild(video);
+      } else {
+        const st = document.createElement("div");
+        st.className = "sticker-stage";
+        const em = document.createElement("div");
+        em.className = "sticker-emoji";
+        em.textContent = step.sticker || "✨";
+        const cap = document.createElement("div");
+        cap.className = "sticker-caption";
+        cap.textContent = step.stickerSub || step.title;
+        st.appendChild(em);
+        st.appendChild(cap);
+        box.appendChild(st);
+      }
+
+      polaroid.appendChild(box);
+      polaroid.appendChild(tools);
+
+      if (step.videoNote) {
+        const note = document.createElement("div");
+        note.className = "media-note";
+        note.textContent = step.videoNote;
+        polaroid.appendChild(note);
+      }
+      return polaroid;
+    }
+
+    function renderCard(chapter, step) {
+      const wrap = document.createElement("div");
+      wrap.style.display = "flex";
+      wrap.style.flexDirection = "column";
+      wrap.style.gap = "12px";
+
+      wrap.appendChild(createVoiceBanner(chapter));
+
+      const grid = document.createElement("div");
+      grid.className = "card-grid";
+
+      const mediaPanel = document.createElement("div");
+      mediaPanel.className = "media-panel";
+      mediaPanel.appendChild(buildMediaBox(step));
+
+      const dialog = document.createElement("section");
+      dialog.className = "panel";
+
+      const badge = document.createElement("div");
+      badge.className = "sticker-badge";
+      badge.textContent = chapter.badge;
+      dialog.appendChild(badge);
+
+      if (step.highlightTag) {
+        dialog.appendChild(document.createElement("br"));
+        const chip = document.createElement("span");
+        chip.className = "highlight-chip";
+        chip.textContent = step.highlightTag;
+        dialog.appendChild(chip);
+      }
+
+      const cap = document.createElement("p");
+      cap.className = "caption-text";
+      cap.textContent = step.captionRu;
+      dialog.appendChild(cap);
+
+      const qBox = document.createElement("div");
+      qBox.className = "question-box";
+      qBox.textContent = step.questionRu;
+      dialog.appendChild(qBox);
+
+      const saved = getSavedEntry(step);
+      let chosenLabel = saved ? saved.choice : "";
+      let chosenReply = saved ? saved.reply : "";
+
+      const optList = document.createElement("div");
+      optList.className = "options-list";
+
+      const replyBox = document.createElement("div");
+      replyBox.className = "reply-bubble";
+      replyBox.style.display = chosenReply ? "block" : "none";
+
+      function updateReply(text) {
+        if (!text) {
+          replyBox.style.display = "none";
+          return;
+        }
+        replyBox.innerHTML = "";
+        const author = document.createElement("span");
+        author.className = "reply-author";
+        author.textContent = "ФАУЗАН:";
+        const msg = document.createElement("span");
+        msg.textContent = text;
+        replyBox.appendChild(author);
+        replyBox.appendChild(msg);
+        replyBox.style.display = "block";
+      }
+      if (chosenReply) updateReply(chosenReply);
+
+      let customInput = null;
+
+      step.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nb-btn opt-btn" + (chosenLabel === opt.label ? " selected" : "");
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+          chosenLabel = opt.label;
+          chosenReply = opt.reply;
+          optList.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          const customVal = customInput ? customInput.value : "";
+          saveAnswer(step.section, step.id, step.questionRu, chosenLabel, customVal, chosenReply);
+          updateReply(chosenReply);
+          updateProgress();
+        });
+        optList.appendChild(btn);
+      });
+
+      dialog.appendChild(optList);
+
+      if (step.allowCustomText) {
+        const cWrap = document.createElement("div");
+        cWrap.className = "custom-input-wrap";
+        const label = document.createElement("label");
+        label.className = "custom-label";
+        label.textContent = "Свой вариант (по желанию — можно оставить пустым):";
+        customInput = document.createElement("input");
+        customInput.type = "text";
+        customInput.className = "nb-input";
+        customInput.placeholder = "Напиши пару слов...";
+        customInput.value = saved && saved.customText ? saved.customText : "";
+        customInput.addEventListener("input", () => {
+          saveAnswer(
+            step.section,
+            step.id,
+            step.questionRu,
+            chosenLabel || (customInput.value.trim() ? "Свой ответ" : ""),
+            customInput.value,
+            chosenReply || "Спасибо, что поделилась — я обязательно прочитаю!)"
+          );
+          if (customInput.value.trim() && !chosenReply) {
+            updateReply("Спасибо, что поделилась — я обязательно прочитаю!)");
+          }
+          updateProgress();
+        });
+        cWrap.appendChild(label);
+        cWrap.appendChild(customInput);
+        dialog.appendChild(cWrap);
+      }
+
+      dialog.appendChild(replyBox);
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "nb-btn";
+      prevBtn.textContent = "← Назад";
+      prevBtn.disabled = currentIndex === 0;
+      prevBtn.addEventListener("click", () => goToIndex(currentIndex - 1));
+
+      const right = document.createElement("div");
+      right.className = "actions-right";
+
+      const skipBtn = document.createElement("button");
+      skipBtn.type = "button";
+      skipBtn.className = "nb-btn";
+      skipBtn.textContent = "Пропустить";
+      skipBtn.addEventListener("click", () => {
+        if (!getSavedEntry(step)) {
+          skipAnswer(step.section, step.id, step.questionRu);
+          updateProgress();
+        }
+        goToIndex(currentIndex + 1);
+      });
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "nb-btn yellow";
+      nextBtn.textContent = currentIndex === flatSteps.length - 1 ? "Готово" : "Дальше →";
+      nextBtn.addEventListener("click", () => goToIndex(currentIndex + 1));
+
+      right.appendChild(skipBtn);
+      right.appendChild(nextBtn);
+      actions.appendChild(prevBtn);
+      actions.appendChild(right);
+      dialog.appendChild(actions);
+
+      grid.appendChild(mediaPanel);
+      grid.appendChild(dialog);
+      wrap.appendChild(grid);
+      return wrap;
+    }
+
+    function renderLetter(chapter) {
+      const wrap = document.createElement("div");
+      wrap.style.display = "flex";
+      wrap.style.flexDirection = "column";
+      wrap.style.gap = "12px";
+
+      wrap.appendChild(createVoiceBanner(chapter));
+
+      const card = document.createElement("section");
+      card.className = "panel letter-card";
+
+      const badge = document.createElement("div");
+      badge.className = "sticker-badge";
+      badge.textContent = LETTER_DATA.badge;
+
+      const h2 = document.createElement("h2");
+      h2.textContent = LETTER_DATA.title;
+
+      const sub = document.createElement("p");
+      sub.className = "letter-sub";
+      sub.textContent = LETTER_DATA.subtitle;
+
+      const body = document.createElement("div");
+      body.className = "letter-body";
+      LETTER_DATA.paragraphs.forEach((text, i) => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        if (i === 2) p.className = "letter-highlight";
+        body.appendChild(p);
+      });
+
+      const sign = document.createElement("div");
+      sign.className = "letter-sign";
+      sign.textContent = LETTER_DATA.signature;
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+      actions.style.marginTop = "18px";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "nb-btn";
+      prevBtn.textContent = "← Назад";
+      prevBtn.addEventListener("click", () => goToIndex(currentIndex - 1));
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "nb-btn mint";
+      nextBtn.textContent = "К итогам и ответам →";
+      nextBtn.addEventListener("click", () => goToIndex(currentIndex + 1));
+
+      actions.appendChild(prevBtn);
+      actions.appendChild(nextBtn);
+
+      card.appendChild(badge);
+      card.appendChild(h2);
+      card.appendChild(sub);
+      card.appendChild(body);
+      card.appendChild(sign);
+      card.appendChild(actions);
+
+      wrap.appendChild(card);
+      return wrap;
+    }
+
+    function renderSummary() {
+      const card = document.createElement("section");
+      card.className = "panel summary-card";
+
+      const badge = document.createElement("div");
+      badge.className = "sticker-badge";
+      badge.textContent = "ИТОГИ // ОТВЕТЫ";
+
+      const h2 = document.createElement("h2");
+      h2.style.margin = "4px 0 8px";
+      h2.style.fontWeight = "900";
+      h2.textContent = "С Новым 2027 годом, Ксюша! ✨";
+
+      const desc = document.createElement("p");
+      desc.className = "caption-text";
+      desc.textContent = "Все твои ответы сохранились прямо в браузере. Можешь скопировать их одним нажатием и отправить мне в VK или Telegram — когда будет настроение и время)";
+
+      const pre = document.createElement("div");
+      pre.className = "summary-pre";
+      pre.textContent = buildSummaryText();
+
+      const btnRow = document.createElement("div");
+      btnRow.className = "actions-right";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "nb-btn yellow";
+      copyBtn.textContent = "📋 Скопировать ответ для VK / Telegram";
+
+      const jsonBtn = document.createElement("button");
+      jsonBtn.type = "button";
+      jsonBtn.className = "nb-btn sky";
+      jsonBtn.textContent = "⬇ Скачать .json";
+
+      const toast = document.createElement("div");
+      toast.style.minHeight = "30px";
+
+      copyBtn.addEventListener("click", async () => {
+        const res = await copySummary();
+        toast.innerHTML = "";
+        const pill = document.createElement("span");
+        pill.className = "status-toast";
+        pill.textContent = res.ok
+          ? "Скопировано! Теперь просто вставь в VK или Telegram :)"
+          : "Не удалось скопировать автоматически — выдели текст выше вручную.";
+        toast.appendChild(pill);
+      });
+
+      jsonBtn.addEventListener("click", () => {
+        downloadAnswersJSON();
+        toast.innerHTML = "";
+        const pill = document.createElement("span");
+        pill.className = "status-toast";
+        pill.textContent = "Файл ksenia-answers-2027.json сохранён!";
+        toast.appendChild(pill);
+      });
+
+      btnRow.appendChild(copyBtn);
+      btnRow.appendChild(jsonBtn);
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+      actions.style.marginTop = "16px";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "nb-btn";
+      prevBtn.textContent = "← Перечитать письмо";
+      prevBtn.addEventListener("click", () => goToIndex(currentIndex - 1));
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "nb-btn pink";
+      resetBtn.textContent = "↻ Сбросить ответы";
+      resetBtn.addEventListener("click", () => {
+        if (confirm("Очистить все сохранённые ответы и начать сначала?")) {
+          resetAllAnswers();
+          pre.textContent = buildSummaryText();
+          updateProgress();
+          goToIndex(0);
+        }
+      });
+
+      actions.appendChild(prevBtn);
+      actions.appendChild(resetBtn);
+
+      card.appendChild(badge);
+      card.appendChild(h2);
+      card.appendChild(desc);
+      card.appendChild(pre);
+      card.appendChild(btnRow);
+      card.appendChild(toast);
+      card.appendChild(actions);
+      return card;
+    }
+
+    function renderCurrent() {
+      currentVideoEl = null;
+      const { chIdx, chapter, step } = flatSteps[currentIndex];
+      document.documentElement.style.setProperty("--accent", chapter.accent);
+
+      const targetMode = step.bgmMode || chapter.bgmMode || "calm";
+      setBgmMode(targetMode);
+
+      if (step.type === "letter" || step.type === "summary" || step.type === "hero") {
+        skyMode = step.type === "summary" ? "sunrise" : targetMode;
+      } else {
+        skyMode = targetMode;
+      }
+
+      if (lastChapterId !== chapter.id) {
+        const shouldAutoplayVoice = lastChapterId !== null && soundEnabled && chapter.voiceKey;
+        lastChapterId = chapter.id;
+        if (shouldAutoplayVoice) {
+          playChapterVoice(chapter.voiceKey, false);
+        }
+      }
+
+      renderNav(chIdx);
+      updateProgress();
+
+      const stage = document.getElementById("stage");
+      stage.innerHTML = "";
+      let view;
+      if (step.type === "hero") view = renderHero(chapter);
+      else if (step.type === "card") view = renderCard(chapter, step);
+      else if (step.type === "letter") view = renderLetter(chapter);
+      else view = renderSummary();
+      stage.appendChild(view);
+    }
+
+    document.getElementById("sound-toggle").addEventListener("click", toggleSound);
+    renderCurrent();
+  </script>
+</body>
+</html>
