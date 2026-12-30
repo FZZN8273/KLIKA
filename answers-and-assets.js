@@ -1,7 +1,9 @@
-// Cek ujung ekstensi video & lagu di GitHub lalu sesuaikan kalau berbeda
+// answers-and-assets.js — khusus konten & nama file aset asli di repo KLIKA
+// (Logika penyimpanan jawaban & server ada di message.js agar tidak bentrok)
+
 const AUDIO_FILES = {
   bgmCalm: "pianotenang.mp3",
-  bgmParty: "7-Дискотека Авария - Новогодняя.mp3",
+  bgmParty: "7-Дискотека Авария - Новогодняя.mp3", // cek ujung nama file di GitHub
   voices: {
     opening: "opening.opus",
     ch1_2026: "babak1.opus",
@@ -12,33 +14,59 @@ const AUDIO_FILES = {
   }
 };
 
-// Tempel nama file persis dari GitHub (huruf besar/kecil & spasi harus sama)
+// Tempel nama panjang asli dari GitHub di bagian yang masih ""
+// (Kalau dibiarkan "", kartu otomatis tampil rapi pakai emoji fallback tanpa error 404)
+// Kandidat foto di repo KLIKA:
+// - IMG-20261230-WA6555.jpg | IMG-20261230-WA9508.jpg | IMG-20261230-WA9877.jpg
+// - IMG_20261230_163335_413.jpg | IMG_20261230_165625_149.jpg
+// - IMG_20261230_172035_244.jpg | IMG_20261230_172035_694.jpg | IMG_20261230_172035_774.jpg
+// - IMG_20261230_172035_869.jpg | IMG_20261230_172035_945.jpg | IMG_20261230_172035_982.jpg
+// - IMG_20261230_172036_038.jpg | IMG_20261230_172036_120.jpg | IMG_20261230_172036_132.jpg
+// - IMG_20261230_172036_229.jpg
+// - Screenshot_20261230-163434.jpg | Screenshot_20261230-164445.jpg
 const MEDIA = {
-  leningrad_ribbon: "",                     // foto pita 27 Jan
-  neva_video: "VID_20261230_163523_691.mp4.mov", // cek: .mp4 atau .mp4.mov
-  snow_dog: "",                             // foto anjing di salju
-  gum_rink: "VID_20261230_163346_031.mp4.mov",   // cek: .mp4 atau .mp4.mov
-  birthday_collage: "",                     // kolase 10 foto ultah
-  aurora_collage: "",                       // foto aurora
-  mosque_values: "",                        // foto masjid ("Never give up your values")
-  rocks_strength: "",                       // foto batu ("Don't give up")
-  travel_1: "",                             // kolase perjalanan 1
-  travel_2: "",                             // kolase perjalanan 2
-  meme_taxi: "",                            // salin nama lengkap "Mommmmmmmmm , call a ta..."
-  time_pixel: "",                           // foto 2010 -> 2024 -> 2026
-  room_2010: "",                            // foto Dejavu 2010
-  slide_safe: ""                            // foto slide "Нас перестанут обижать? — Да!"
+  leningrad_ribbon: "",                          // pita 27 Jan (hijau-kuning)
+  neva_video: "VID_20261230_163523_691.mp4.mov", // cek ujungnya: .mp4 atau .mp4.mov
+  snow_dog: "",                                  // anjing salju kalung hijau
+  gum_rink: "VID_20261230_163346_031.mp4.mov",   // cek ujungnya: .mp4 atau .mp4.mov
+  tele_1: "Screenshot_20261230-172054.jpg",      // arsip Telegram 17:20
+  tele_2: "Screenshot_20261230-172101.jpg",      // arsip Telegram 17:21
+  aurora_collage: "",                            // kolase 6 foto aurora
+  mosque_values: "",                             // masjid "NEVER GIVE UP YOUR VALUES"
+  rocks_strength: "",                            // kolase 7 foto "YOUR CHARACTER IS ROCK SOLID"
+  rocks_dontgiveup: "",                          // opsional: batu "DON'T GIVE UP EVEN IF THE WORLD FALLING APART"
+  travel_1: "Screenshot_20261230-135954.jpg",    // grid IG klika1404 13:59
+  travel_2: "",                                  // pilih salah satu: Screenshot_20261230-140105.jpg / -140136.jpg / -140142.jpg / -140154.jpg
+  meme_taxi: "",                                 // salin nama lengkap "Mommmmmmmmm , call a ta..." (ada spasi sebelum koma)
+  time_pixel: "",                                // kolase hati "СО ВРЕМЕНЕМ" 2010 -> 2024 -> 2026
+  room_2010: "",                                 // kamar kayu pixel "In the beginning... 2010"
+  room_2010_alt: "",                             // opsional: wallpaper bunga "In the beginning... 2010"
+  slide_safe: ""                                 // opsional: slide "Нас перестанут обижать? — Да!"
 };
 
+// Arsip pesan & kutipan yang pernah dikirim Ksenia (muncul di kartu & dinding kutipan di surat)
+const KSENIA_MESSAGES = [
+  { id: "values", source: "Фото с мечетью", text: "Never give up your values", showInWall: true },
+  { id: "rock_solid", source: "Коллаж со скалами", text: "Your character is rock solid", showInWall: true },
+  { id: "aurora", source: "Коллаж с сиянием", text: "You are as bright and amazing as the aurora", showInWall: true },
+  { id: "dont_give_up", source: "Фото с камнями", text: "Don't give up even if the world falling apart", showInWall: true },
+  { id: "enjoy_daily", source: "Telegram 2026", text: "Enjoy daily life", showInWall: true },
+  { id: "christmas_photo", source: "Открытка из Telegram", text: "С Рождеством Христовым!", showInWall: false },
+  { id: "feeds_typo", source: "27 января", text: "«feeds» (ленточка)", showInWall: false },
+  { id: "not_expert", source: "Про каток", text: "«я не эксперт :(»", showInWall: false },
+  { id: "emojis_2025", source: "Первая открытка", text: "«Меня чуть инфаркт не хватил с твоими смайликами, Фаузан)»", showInWall: false }
+];
+
 const WAITING_SCREEN = {
-  title: "Привет, Ксюша",
+  title: "Привет, Ксюша!",
   sub: "Есть пару свободных минут?",
-  hint: "Если нет — можно просто понажимать на небо и позапускать салют)",
+  hint: "Можно нажимать на небо, чтобы запускать салют)",
   acceptBtn: "Да, я готова →",
   playBtn: "Позапускать салют",
   reopenBtn: "Открыть открытку →"
 };
 
+// Jika dikirim lewat tengah malam 1 Jan 2027, ubah subtitle menjadi "С Новым 2027 годом!"
 const LETTER_DATA = {
   title: "Привет, Ксюша!",
   subtitle: "С наступающим Новым 2027 годом!",
@@ -48,6 +76,7 @@ const LETTER_DATA = {
     "Я часто думаю про наше «Have a great day». Со стороны оно кажется однообразным, просто одна и та же фраза. Но для меня в ней правда много смысла: это тихое «я помню о тебе, береги себя», даже через тысячи километров.",
     "Готова в 2027-м снова вернуть эту нашу традицию? Без давления — хоть парой слов или стикером. Спасибо, что ты есть. Пусть новый год будет для тебя тёплым и спокойным."
   ],
+  wallHeading: "Твои слова из 2026-го, которые я сохранил",
   signature: "— Фаузан"
 };
 
@@ -58,7 +87,7 @@ const CHAPTERS = [
     badge: "2027",
     accent: "#FFD166",
     bgmMode: "calm",
-    skyMode: "sunset",
+    skyMode: "sunrise",
     voiceKey: "opening",
     voiceLabel: "Небольшое приветствие",
     introTitle: "С наступающим 2027 годом!",
@@ -82,11 +111,11 @@ const CHAPTERS = [
         mediaType: "image",
         file: MEDIA.leningrad_ribbon,
         fallbackEmoji: "🎗️",
-        cropMode: "tg-top",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "27 января",
         captionRu: "День снятия блокады Ленинграда. Спасибо, что делишься историей Питера — и я до сих пор улыбаюсь с того милого «feeds» вместо «ленточка»)).",
-        questionRu: "Какая дата или традиция в России кажется тебе самой важной?",
+        questionRu: "Ты до сих пор хранишь эту ленточку? И какая дата в России для тебя самая важная?",
         options: [
           { label: "9 мая — День Победы", reply: "Тоже очень уважаю эту дату. Помню, как поздравлял тебя с ней." },
           { label: "27 января — память о блокаде", reply: "История Питера правда сильная. Спасибо, что познакомила меня с ней." },
@@ -103,6 +132,7 @@ const CHAPTERS = [
         fallbackEmoji: "🌉❄️",
         mutedDefault: false,
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Замёрзшая Нева",
         captionRu: "Та самая Нева у Эрмитажа и зимний ветер. Я ещё не был в Питере, но с твоими видео как будто уже там побывал.",
         questionRu: "Если я всё-таки доеду до Питера зимой, куда пойдём первым делом?",
@@ -120,8 +150,10 @@ const CHAPTERS = [
         id: "snow_dog",
         mediaType: "image",
         file: MEDIA.snow_dog,
+        fitMode: "contain",
         fallbackEmoji: "🐕💚",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Маленький свет в снегу",
         captionRu: "Пёсель в снегу со светящимся ошейником. Люблю этот кадр — даже в темноте и холоде есть маленький свет.",
         questionRu: "Как зовут этого героя? И как он вообще переносит зиму?",
@@ -141,6 +173,7 @@ const CHAPTERS = [
         fallbackEmoji: "⛸️✨",
         mutedDefault: true,
         bgmMode: "party",
+        skyMode: "festive",
         title: "ГУМ-Каток",
         captionRu: "План на будущее — поучиться у тебя кататься на коньках. Даже если ты говоришь «я не эксперт :(».",
         questionRu: "Как думаешь, сколько раз я упаду в первый день на катке?",
@@ -155,20 +188,22 @@ const CHAPTERS = [
       {
         type: "card",
         section: "assets",
-        id: "birthday_collage",
-        mediaType: "image",
-        file: MEDIA.birthday_collage,
-        fallbackEmoji: "📸💛",
-        cropMode: "tg-top",
+        id: "tele_archive",
+        mediaType: "gallery",
+        files: [MEDIA.tele_1, MEDIA.tele_2],
+        fileLabels: ["Чат 1", "Чат 2"],
+        fallbackEmoji: "📱💛",
         bgmMode: "calm",
-        title: "10 фото на мой день рождения",
-        captionRu: "Помню эти фото и твоё «Selamat Ulang Tahun». Я всё сохранил. Теперь моя очередь сделать для тебя что-то тёплое.",
-        questionRu: "Какой кадр из всех, что ты присылала, нравится тебе самой больше всего?",
+        skyMode: "twilight",
+        title: "Наш 2026-й в одном экране",
+        kseniaQuote: "Enjoy daily life",
+        captionRu: "А тут целый наш 2026-й — от дорог, Кафки и падежей до Невы, катка и поздравления с Рождеством. Я всё сохранил и ничего не забыл.",
+        questionRu: "Какой кадр отсюда вызывает самую тёплую улыбку?",
         options: [
-          { label: "Северное сияние", reply: "Мечта! Всё ещё хочу увидеть его вживую." },
-          { label: "Байкал и камни", reply: "Фраза «colorful as Baikal» правда запомнилась." },
-          { label: "Питер, горы и дорога", reply: "Обожаю твои фото из поездок!" },
-          { label: "Все по-своему", reply: "Согласен, каждая картинка с душой." }
+          { label: "Северное сияние и Байкал", reply: "Мои любимые кадры из всего года)" },
+          { label: "Пёсель и новогодние огни", reply: "Зимний вайб на 10 из 10!" },
+          { label: "Кафка, падежи и дороги", reply: "Настоящий набор «nerd and nerdy nerd» :D" },
+          { label: "Замёрзшая Нева и каток", reply: "Всё ещё мечтаю увидеть это вживую." }
         ],
         allowCustomText: true
       },
@@ -178,14 +213,17 @@ const CHAPTERS = [
         id: "aurora_collage",
         mediaType: "image",
         file: MEDIA.aurora_collage,
+        fitMode: "contain",
         fallbackEmoji: "🌌💚",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Северное сияние",
-        captionRu: "Ты писала, что я «как аврора», но на самом деле такой же свет есть и в тебе.",
-        questionRu: "Как думаешь, когда мы всё-таки увидим северное сияние?",
+        kseniaQuote: "You are as bright and amazing as the aurora",
+        captionRu: "Коллаж с твоим любимым сиянием. До сих пор удивляюсь, как ярко оно светится на каждом кадре.",
+        questionRu: "Ты сама тогда поймала его вживую или ещё мечтаешь увидеть ближе?",
         options: [
+          { label: "Да, видела — вживую ещё круче!", reply: "Здорово! Надеюсь, однажды тоже увижу своими глазами)" },
           { label: "Обязательно доедем до Мурманска", reply: "Звучит как отличный план!" },
-          { label: "Поймаю его ещё раз и пришлю тебе фото", reply: "Буду ждать новый кадр :)" },
           { label: "Главное — не замёрзнуть по дороге :)", reply: "Вот это точно правило номер один." }
         ],
         allowCustomText: true
@@ -196,11 +234,13 @@ const CHAPTERS = [
         id: "mosque_values",
         mediaType: "image",
         file: MEDIA.mosque_values,
+        fitMode: "contain",
         fallbackEmoji: "🕌✨",
-        cropMode: "side-bars",
         bgmMode: "calm",
+        skyMode: "twilight",
         highlightTag: "Моё любимое фото от тебя",
         title: "Never give up your values",
+        kseniaQuote: "Never give up your values",
         captionRu: "Спасибо, что всегда уважаешь мои ценности — я правда стараюсь их не терять.",
         questionRu: "Какая ценность сейчас самая главная для тебя самой?",
         options: [
@@ -215,18 +255,22 @@ const CHAPTERS = [
         type: "card",
         section: "assets",
         id: "rocks_strength",
-        mediaType: "image",
-        file: MEDIA.rocks_strength,
+        mediaType: "gallery",
+        files: [MEDIA.rocks_strength, MEDIA.rocks_dontgiveup],
+        fileLabels: ["Rock solid", "Don't give up"],
+        fitMode: "contain",
         fallbackEmoji: "🪨🌅",
         bgmMode: "calm",
-        title: "Don't give up",
-        captionRu: "«Don't give up even if the world falling apart» — спасибо за эти слова, они правда помогают держаться.",
-        questionRu: "Что помогает тебе самой не сдаваться, когда вокруг всё сыплется?",
+        skyMode: "twilight",
+        title: "Rock solid",
+        kseniaQuote: "Your character is rock solid",
+        captionRu: "Спасибо за эти слова — они правда греют и очень запоминаются.",
+        questionRu: "Какую черту в себе ты сама больше всего ценишь?",
         options: [
-          { label: "Вера и тишина внутри", reply: "Сильная опора." },
-          { label: "Мысль, что всё проходит", reply: "Очень мудро и спокойно." },
-          { label: "Близкие и настоящие друзья", reply: "Я всегда рядом на расстоянии сообщения." },
-          { label: "Просто выспаться и выпить чаю", reply: "Недооценённая суперсила :D" }
+          { label: "Умение держаться, даже когда тяжело", reply: "И у тебя это правда получается." },
+          { label: "Честность и верность принципам", reply: "Очень уважаю это в тебе." },
+          { label: "Доброту и чувство юмора", reply: "Лучшее сочетание в мире)" },
+          { label: "Пока не задумывалась", reply: "Со стороны это видно очень хорошо, поверь)" }
         ],
         allowCustomText: true
       },
@@ -239,8 +283,9 @@ const CHAPTERS = [
         fileLabels: ["Кадры 1", "Кадры 2"],
         fallbackEmoji: "🏔️🧭",
         bgmMode: "calm",
+        skyMode: "sunset",
         title: "Путешествия",
-        captionRu: "Твои поездки, горы и тёплые кадры — через них я как будто тоже немного путешествую.",
+        captionRu: "Я скучаю по этим видам — через твои фото и видео я как будто путешествовал по миру вместе с тобой.",
         questionRu: "Куда больше всего хочешь поехать в 2027 году?",
         options: [
           { label: "Снова в горы и на природу", reply: "Оттуда у тебя всегда невероятные кадры!" },
@@ -270,6 +315,7 @@ const CHAPTERS = [
         sticker: "💌😄",
         stickerSub: "Привет из 2025-го",
         bgmMode: "party",
+        skyMode: "festive",
         title: "Первая открытка",
         captionRu: "Вспомнил свою первую открытку для тебя)",
         questionRu: "Помнишь, что ты написала про ту первую новогоднюю открытку в 2025-м?",
@@ -288,6 +334,7 @@ const CHAPTERS = [
         sticker: "🚗🐍",
         stickerSub: "602 км до Джокьякарты",
         bgmMode: "party",
+        skyMode: "festive",
         title: "Дорога и питон",
         captionRu: "Та самая дорога на Ид и питон под капотом в Семаранге.",
         questionRu: "Если бы ты сидела со мной в машине в той поездке — как бы отреагировала?",
@@ -307,6 +354,7 @@ const CHAPTERS = [
         sticker: "☕📚",
         stickerSub: "Наш словарик 2026",
         bgmMode: "party",
+        skyMode: "festive",
         title: "Наш 2026-й",
         captionRu: "За один год у нас накопилось столько своих фраз и историй.",
         questionRu: "Какой момент нашего 2026-го тебе запомнился ярче всего?",
@@ -326,6 +374,7 @@ const CHAPTERS = [
         sticker: "🇮🇩🌊",
         stickerSub: "А что, если...",
         bgmMode: "party",
+        skyMode: "festive",
         title: "Индонезия",
         captionRu: "Допустим, ты однажды долетела до Индонезии.",
         questionRu: "Что бы ты попробовала в Индонезии первым делом?",
@@ -345,6 +394,7 @@ const CHAPTERS = [
         sticker: "🎶🕯️",
         stickerSub: "Свободный вечер",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Один спокойный вечер",
         captionRu: "Без планов и дедлайнов.",
         questionRu: "Что выберем, когда у нас обоих наконец не будет завала?",
@@ -364,6 +414,7 @@ const CHAPTERS = [
         sticker: "🌅💛",
         stickerSub: "Наша традиция",
         bgmMode: "calm",
+        skyMode: "sunset",
         highlightTag: "Главный вопрос года",
         title: "«Have a great day»",
         captionRu: "Со стороны звучит однообразно, но именно в этом постоянстве и прячется её смысл.",
@@ -395,6 +446,7 @@ const CHAPTERS = [
         sticker: "🎓☕",
         stickerSub: "Санкт-Петербург",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Учёба в Питере",
         captionRu: "Небольшое интервью с моей главной студенткой из Питера.",
         questionRu: "Как вообще учёба? Честно — выживание или кайф?",
@@ -414,6 +466,7 @@ const CHAPTERS = [
         sticker: "🌬️📖",
         stickerSub: "Питерский квест",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Что сложнее?",
         captionRu: "Чтобы я заранее знал, к чему готовиться.",
         questionRu: "Что сложнее пережить студенту из Индонезии — ветер с Невы или экзамены на русском?",
@@ -433,6 +486,7 @@ const CHAPTERS = [
         sticker: "🗺️🏛️",
         stickerSub: "Прогулка",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Первый маршрут",
         captionRu: "Если у нас будет один свободный день в Питере.",
         questionRu: "Какое место ты бы показала мне в первую очередь?",
@@ -452,6 +506,7 @@ const CHAPTERS = [
         sticker: "🧭🧣",
         stickerSub: "СПбГУ",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Совет на будущее",
         captionRu: "Помню наш разговор про СПбГУ.",
         questionRu: "Какой один совет дашь мне на будущее?",
@@ -470,6 +525,7 @@ const CHAPTERS = [
         sticker: "🌍💡",
         stickerSub: "По желанию",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Что тебя цепляет?",
         captionRu: "Если нет сил писать — спокойно нажми «Пропустить».",
         questionRu: "Какая тема в учёбе или международных отношениях сейчас тебя правда цепляет?",
@@ -500,6 +556,7 @@ const CHAPTERS = [
         startAtSeconds: 6,
         mutedDefault: true,
         bgmMode: "party",
+        skyMode: "festive",
         title: "«Мам, вызывай такси!»",
         captionRu: "На случай, если 2026-й решит уехать без нас))",
         questionRu: "Зашёл мем или мимо? :D",
@@ -528,8 +585,10 @@ const CHAPTERS = [
         id: "time_pixel",
         mediaType: "image",
         file: MEDIA.time_pixel,
+        fitMode: "contain",
         fallbackEmoji: "🕰️✨",
         bgmMode: "calm",
+        skyMode: "sunset",
         title: "2010 → 2024 → 2026",
         captionRu: "Какой путь ты прошла. Не знаю, было ли легко, но ты справилась — и я рад, что часть этого пути мы прошли как друзья.",
         questionRu: "Каким настроением опишешь свой 2026-й?",
@@ -545,10 +604,13 @@ const CHAPTERS = [
         type: "card",
         section: "assets",
         id: "room_2010",
-        mediaType: "image",
-        file: MEDIA.room_2010,
+        mediaType: "gallery",
+        files: [MEDIA.room_2010, MEDIA.room_2010_alt],
+        fileLabels: ["Комната", "Обои"],
+        fitMode: "contain",
         fallbackEmoji: "🏠💛",
         bgmMode: "calm",
+        skyMode: "twilight",
         title: "Dejavu 2010",
         captionRu: "Маленькая Ксюша из 2010-го точно бы улыбнулась. Ты выросла сильной и не потеряла доброту.",
         questionRu: "Что бы ты коротко сказала себе из 2010 года?",
@@ -568,6 +630,7 @@ const CHAPTERS = [
         fallbackEmoji: "🌤️🤍",
         cropMode: "ig-slide",
         bgmMode: "calm",
+        skyMode: "sunset",
         title: "Нас перестанут обижать? — Да!",
         captionRu: "Хочу, чтобы в 2027-м рядом с тобой было больше тех, с кем тепло и спокойно.",
         questionRu: "Что принесло бы тебе больше спокойствия в 2027 году?",
@@ -584,122 +647,3 @@ const CHAPTERS = [
     ]
   }
 ];
-
-const STORAGE_KEY = "ksenia_ny2027_answers_v2";
-
-function createEmptyState() {
-  return { updatedAt: null, assets: {}, whatif: {}, university: {} };
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createEmptyState();
-    const parsed = JSON.parse(raw);
-    return {
-      updatedAt: parsed.updatedAt || null,
-      assets: parsed.assets || {},
-      whatif: parsed.whatif || {},
-      university: parsed.university || {}
-    };
-  } catch {
-    return createEmptyState();
-  }
-}
-
-let answersState = loadState();
-
-function persistState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(answersState));
-  } catch {}
-}
-
-function saveAnswer(section, id, question, choice, customText = "", reply = "") {
-  if (!answersState[section]) answersState[section] = {};
-  const cleanChoice = (choice || "").trim() || null;
-  const cleanCustom = (customText || "").trim() || null;
-  if (!cleanChoice && !cleanCustom) {
-    delete answersState[section][id];
-  } else {
-    answersState[section][id] = {
-      question,
-      choice: cleanChoice,
-      customText: cleanCustom,
-      reply: reply || null,
-      answeredAt: new Date().toISOString()
-    };
-  }
-  answersState.updatedAt = new Date().toISOString();
-  persistState();
-}
-
-function skipAnswer(section, id, question) {
-  saveAnswer(section, id, question, "Пропущено", "", "Без проблем, когда будет время)");
-}
-
-function resetAllAnswers() {
-  answersState = createEmptyState();
-  persistState();
-}
-
-function buildSummaryText() {
-  const sections = [
-    { key: "assets", heading: "По фото и видео 2026:" },
-    { key: "whatif", heading: "Что если и воспоминания:" },
-    { key: "university", heading: "Питер и учёба:" }
-  ];
-
-  const lines = ["Ответы Ксюши — 2027", ""];
-  let total = 0;
-
-  sections.forEach(({ key, heading }) => {
-    const entries = Object.values(answersState[key] || {});
-    if (!entries.length) return;
-    lines.push(heading);
-    entries.forEach((item) => {
-      total += 1;
-      const ans = [item.choice, item.customText].filter(Boolean).join(" — ");
-      lines.push(`• ${item.question}`);
-      lines.push(`  → ${ans || "—"}`);
-    });
-    lines.push("");
-  });
-
-  if (!total) {
-    lines.push("Пока без ответов — просто «Have a great day!»)");
-  }
-  return lines.join("\n").trim();
-}
-
-async function copySummary() {
-  const text = buildSummaryText();
-  try {
-    await navigator.clipboard.writeText(text);
-    return { ok: true, text };
-  } catch {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch { ok = false; }
-    ta.remove();
-    return { ok, text };
-  }
-}
-
-function downloadAnswersJSON() {
-  const blob = new Blob([JSON.stringify(answersState, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "ksenia-2027.json";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
