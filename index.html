@@ -54,7 +54,6 @@
       justify-content: center;
       padding: 20px;
       background: #14182B;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     .preload-screen.hidden {
       opacity: 0;
@@ -95,7 +94,7 @@
       font-weight: 700;
       font-style: italic;
       color: #362E54;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.2s ease;
     }
     .preload-bar-wrap {
       width: 100%;
@@ -109,7 +108,7 @@
       width: 0%;
       height: 100%;
       background: linear-gradient(90deg, var(--mint), var(--yellow));
-      transition: width 0.2s ease;
+      transition: width 0.12s ease;
     }
     .preload-meta {
       margin-top: 8px;
@@ -137,6 +136,22 @@
       image-rendering: crisp-edges;
     }
 
+    .quiz-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: none;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+    }
+    .quiz-bg-layer.active {
+      display: block;
+    }
+
     .card-scrim {
       position: fixed;
       inset: 0;
@@ -144,7 +159,7 @@
       background: rgba(11, 10, 18, 0.34);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.2s ease;
     }
     .card-scrim.active { opacity: 1; }
 
@@ -246,6 +261,15 @@
     .nb-btn.sky { background: var(--sky); }
     .nb-btn.compact { min-height: 36px; padding: 6px 12px; font-size: 0.84rem; }
 
+    .next-btn-icon {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      flex-shrink: 0;
+    }
+
     /* WAITING DOCK */
     .waiting-wrap {
       flex: 1;
@@ -270,7 +294,7 @@
       background: rgba(12, 10, 20, 0.72);
       border: 1.5px solid rgba(255, 248, 231, 0.2);
       backdrop-filter: blur(5px);
-      animation: fadeUp 0.35s ease;
+      animation: fadeUp 0.2s ease;
     }
 
     .waiting-dock.minimized {
@@ -370,7 +394,7 @@
       height: 100%;
       width: 0%;
       background: var(--accent);
-      transition: width 0.35s ease, background 0.3s ease;
+      transition: width 0.2s ease, background 0.2s ease;
     }
     .progress-label {
       font-weight: 800;
@@ -401,7 +425,7 @@
       box-shadow: var(--shadow);
       border-radius: 18px;
       padding: 18px;
-      animation: fadeUp 0.28s ease;
+      animation: fadeUp 0.16s ease;
     }
 
     .sticker-badge {
@@ -468,7 +492,7 @@
       box-shadow: var(--shadow-sm);
       border-radius: 14px;
       padding: 8px 12px;
-      animation: fadeUp 0.24s ease;
+      animation: fadeUp 0.16s ease;
     }
     .voice-title { font-weight: 800; font-size: 0.92rem; }
 
@@ -497,7 +521,7 @@
       flex-direction: column;
       gap: 10px;
       width: 100%;
-      animation: fadeUp 0.28s ease;
+      animation: fadeUp 0.16s ease;
     }
 
     .media-box {
@@ -546,15 +570,6 @@
       padding: 20px;
       text-align: center;
       color: var(--cream);
-    }
-    .sticker-emoji {
-      font-size: clamp(3rem, 7.5vw, 4.4rem);
-      filter: drop-shadow(4px 4px 0 var(--ink));
-      animation: floatGentle 3s ease-in-out infinite;
-    }
-    @keyframes floatGentle {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
     }
     .sticker-caption {
       background: var(--cream);
@@ -618,7 +633,7 @@
     .ksenia-wall {
       margin: 16px 0 6px;
       padding: 12px 14px;
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.92);
       border: var(--border);
       box-shadow: var(--shadow-sm);
       border-radius: 12px;
@@ -706,7 +721,7 @@
       font-size: 0.93rem;
       font-weight: 700;
       line-height: 1.45;
-      animation: fadeUp 0.2s ease;
+      animation: fadeUp 0.14s ease;
     }
     .reply-author {
       font-size: 0.76rem;
@@ -729,11 +744,16 @@
 
     /* LETTER & SUMMARY */
     .letter-card, .summary-card { max-width: 720px; width: 100%; margin: 0 auto; padding: 24px 20px; }
+    .letter-card.has-paper-bg {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
     .letter-card h2 { font-size: clamp(1.35rem, 3.2vw, 1.85rem); font-weight: 900; margin: 4px 0; }
     .letter-sub { font-weight: 700; color: #554C75; margin: 0 0 16px; font-size: 1.03rem; }
     .letter-body p { font-size: 1.01rem; line-height: 1.68; font-weight: 600; margin: 0 0 14px; }
     .letter-highlight {
-      background: var(--cream-alt);
+      background: rgba(255, 241, 208, 0.94);
       border-left: 6px solid var(--pink);
       border-top: 2px solid var(--ink);
       border-right: 2px solid var(--ink);
@@ -806,20 +826,21 @@
       <div class="preload-bar-wrap">
         <div id="preload-bar-fill" class="preload-bar-fill"></div>
       </div>
-      <div id="preload-meta" class="preload-meta">0% · Загружаю фото и видео</div>
+      <div id="preload-meta" class="preload-meta">0% · Загружаю фото, видео и музыку</div>
       <button id="preload-skip" type="button" class="nb-btn compact preload-skip">Пропустить загрузку →</button>
     </div>
   </div>
 
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
   <canvas id="cozy-world-canvas" aria-hidden="true"></canvas>
+  <div id="quiz-bg-layer" class="quiz-bg-layer" aria-hidden="true"></div>
   <div id="card-scrim" class="card-scrim"></div>
 
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand-tag">Для Ксюши</div>
       <div class="top-controls">
-        <span id="spark-counter" class="glass-pill" hidden>🎆 0</span>
+        <span id="spark-counter" class="glass-pill" hidden>Салют: 0</span>
         <button id="sound-toggle" class="glass-pill" type="button">Музыка: выкл</button>
       </div>
     </header>
@@ -838,36 +859,43 @@
     </footer>
   </div>
 
-  <script src="answers-and-assets.js?v=5"></script>
+  <script src="answers-and-assets.js?v=6"></script>
   <script src="message.js?v=5"></script>
   <script>
     const safeSrc = (path) => (path ? encodeURI(path) : "");
 
     // ======================================================
-    // 1. LAZY AUDIO (0 KB diunduh sampai tombol musik diklik)
+    // 1. PRELOADED AUDIO (no-delay sejak Start sampai akhir)
     // ======================================================
     let bgmCalmEl = null;
-    let bgmPartyEl = null;
+    let bgmWilliamsEl = null;
     let soundEnabled = false;
     let currentBgmMode = "calm";
     let activeVoice = null;
     let currentVideoEl = null;
     let sfxCtx = null;
 
-    const NORMAL_VOL = { calm: 0.32, party: 0.2 };
+    const NORMAL_VOL = { calm: 0.32, williams: 0.28 };
 
     function ensureBgmLoaded() {
       if (!bgmCalmEl) {
-        bgmCalmEl = new Audio(safeSrc(AUDIO_FILES.bgmCalm));
+        bgmCalmEl = new Audio();
         bgmCalmEl.loop = true;
-        bgmCalmEl.preload = "none";
+        bgmCalmEl.preload = "auto";
+        bgmCalmEl.src = safeSrc(AUDIO_FILES.bgmCalm);
+        try { bgmCalmEl.load(); } catch {}
       }
-      if (!bgmPartyEl) {
-        bgmPartyEl = new Audio(safeSrc(AUDIO_FILES.bgmParty));
-        bgmPartyEl.loop = true;
-        bgmPartyEl.preload = "none";
+      if (!bgmWilliamsEl) {
+        bgmWilliamsEl = new Audio();
+        bgmWilliamsEl.loop = true;
+        bgmWilliamsEl.preload = "auto";
+        bgmWilliamsEl.src = safeSrc(AUDIO_FILES.bgmWilliams);
+        try { bgmWilliamsEl.load(); } catch {}
       }
     }
+
+    // Preload kedua track audio sejak halaman dibuka
+    ensureBgmLoaded();
 
     function ensureSfxCtx() {
       if (sfxCtx) return sfxCtx;
@@ -916,16 +944,21 @@
 
     function getActiveBgm() {
       ensureBgmLoaded();
-      return currentBgmMode === "party" ? bgmPartyEl : bgmCalmEl;
+      return currentBgmMode === "williams" ? bgmWilliamsEl : bgmCalmEl;
     }
 
-    function fadeAudio(audio, targetVol, ms = 500) {
+    function fadeAudio(audio, targetVol, ms = 140) {
       if (!audio) return;
       const token = (audio._ft || 0) + 1;
       audio._ft = token;
       if (targetVol > 0 && audio.paused && soundEnabled) {
-        audio.volume = 0;
+        audio.volume = ms <= 0 ? targetVol : Math.max(audio.volume, 0.05);
         audio.play().catch(() => {});
+      }
+      if (ms <= 0) {
+        audio.volume = Math.max(0, Math.min(1, targetVol));
+        if (targetVol === 0) audio.pause();
+        return;
       }
       const start = audio.volume;
       const t0 = performance.now();
@@ -939,16 +972,17 @@
       requestAnimationFrame(tick);
     }
 
-    function setBgmMode(mode) {
-      currentBgmMode = mode === "party" ? "party" : "calm";
+    function setBgmMode(mode, instant = false) {
+      currentBgmMode = mode === "williams" ? "williams" : "calm";
       if (!soundEnabled) return;
       ensureBgmLoaded();
       const ducked = Boolean(activeVoice) || (currentVideoEl && !currentVideoEl.paused && !currentVideoEl.muted);
-      fadeAudio(bgmCalmEl, currentBgmMode === "calm" ? (ducked ? 0.06 : NORMAL_VOL.calm) : 0, 600);
-      fadeAudio(bgmPartyEl, currentBgmMode === "party" ? (ducked ? 0.05 : NORMAL_VOL.party) : 0, 600);
+      const ms = instant ? 0 : 150;
+      fadeAudio(bgmCalmEl, currentBgmMode === "calm" ? (ducked ? 0.06 : NORMAL_VOL.calm) : 0, ms);
+      fadeAudio(bgmWilliamsEl, currentBgmMode === "williams" ? (ducked ? 0.05 : NORMAL_VOL.williams) : 0, ms);
     }
 
-    function setSoundEnabled(on) {
+    function setSoundEnabled(on, instant = false) {
       soundEnabled = Boolean(on);
       const btn = document.getElementById("sound-toggle");
       btn.textContent = soundEnabled ? "Музыка: вкл" : "Музыка: выкл";
@@ -956,10 +990,10 @@
       if (soundEnabled) {
         ensureBgmLoaded();
         ensureSfxCtx();
-        setBgmMode(currentBgmMode);
+        setBgmMode(currentBgmMode, instant);
       } else {
-        fadeAudio(bgmCalmEl, 0, 260);
-        fadeAudio(bgmPartyEl, 0, 260);
+        fadeAudio(bgmCalmEl, 0, 120);
+        fadeAudio(bgmWilliamsEl, 0, 120);
         if (activeVoice) {
           activeVoice.pause();
           activeVoice.currentTime = 0;
@@ -974,13 +1008,13 @@
       const src = AUDIO_FILES.voices && AUDIO_FILES.voices[voiceKey];
       if (!src) return;
       if (!soundEnabled && !manual) return;
-      if (manual && !soundEnabled) setSoundEnabled(true);
+      if (manual && !soundEnabled) setSoundEnabled(true, true);
       if (activeVoice) {
         activeVoice.pause();
         activeVoice.currentTime = 0;
         activeVoice = null;
       }
-      if (soundEnabled) fadeAudio(getActiveBgm(), 0.06, 220);
+      if (soundEnabled) fadeAudio(getActiveBgm(), 0.06, 120);
 
       const voice = new Audio(safeSrc(src));
       voice.volume = 1;
@@ -988,7 +1022,7 @@
       const restore = () => {
         if (activeVoice !== voice) return;
         activeVoice = null;
-        if (soundEnabled) fadeAudio(getActiveBgm(), NORMAL_VOL[currentBgmMode], 450);
+        if (soundEnabled) fadeAudio(getActiveBgm(), NORMAL_VOL[currentBgmMode], 180);
       };
       voice.addEventListener("ended", restore);
       voice.addEventListener("error", restore);
@@ -1002,6 +1036,7 @@
     const ctx = canvas.getContext("2d");
     const cozyCanvas = document.getElementById("cozy-world-canvas");
     const cctx = cozyCanvas.getContext("2d");
+    const quizBgLayer = document.getElementById("quiz-bg-layer");
 
     const off = document.createElement("canvas");
     const octx = off.getContext("2d", { willReadFrequently: true });
@@ -1021,6 +1056,22 @@
 
     let patLight = null;
     let patDark = null;
+
+    function updateQuizBackground() {
+      if (!quizBgLayer) return;
+      if (!enteredCard) {
+        quizBgLayer.classList.remove("active");
+        return;
+      }
+      const ui = typeof UI_ASSETS === "object" && UI_ASSETS ? UI_ASSETS : null;
+      const bgFile = ui ? (cardBgMode === "sunrise" ? ui.quizBgDay : ui.quizBgNight) : "";
+      if (bgFile) {
+        quizBgLayer.style.backgroundImage = `url("${safeSrc(bgFile)}")`;
+        quizBgLayer.classList.add("active");
+      } else {
+        quizBgLayer.classList.remove("active");
+      }
+    }
 
     function buildHalftonePatterns() {
       const p1 = document.createElement("canvas");
@@ -1093,10 +1144,10 @@
     }
 
     function drawCozyPixelScene(now) {
-      const party = currentBgmMode === "party";
+      const festive = cardBgMode === "festive";
       let skyTop = "#121933", skyMid = "#1D294D", hillCol = "#26345C", hillEdge = "#44588A", treeMain = "#1D4E48", treeShade = "#2E6E64";
 
-      if (party) {
+      if (festive) {
         skyTop = "#2A1B3D";
         skyMid = "#472759";
         hillCol = "#392F59";
@@ -1126,7 +1177,7 @@
 
       cozyStars.forEach((s, idx) => {
         if (Math.sin(now * 0.0035 + s.phase) <= -0.15) return;
-        cctx.fillStyle = party
+        cctx.fillStyle = festive
           ? ["#FFD166", "#FF9EAA", "#72D6C9", "#FFF8E7"][idx % 4]
           : "#FFF6D6";
         cctx.fillRect(s.x, s.y, 1, 1);
@@ -1182,7 +1233,7 @@
         const fy = Math.round(f.baseY + Math.cos(now * 0.0015 + f.phase) * 2);
         const on = Math.sin(now * 0.004 + f.phase) > 0.1;
         if (!on) return;
-        cctx.fillStyle = party ? ["#FF9EAA", "#FFD166", "#72D6C9"][i % 3] : "#FFE599";
+        cctx.fillStyle = festive ? ["#FF9EAA", "#FFD166", "#72D6C9"][i % 3] : "#FFE599";
         cctx.fillRect(fx, fy, 1, 1);
       });
 
@@ -1196,7 +1247,7 @@
         cctx.fillRect(Math.floor(fl.x), Math.floor(fl.y), fl.size, fl.size);
       });
 
-      if (party) {
+      if (festive) {
         cozyConfetti.forEach((cf) => {
           cf.y += cf.vy;
           cf.x += cf.vx + Math.cos(now * 0.003 + cf.y * 0.15) * 0.12;
@@ -1658,7 +1709,7 @@
       fireworkCount += 1;
       const counter = document.getElementById("spark-counter");
       counter.hidden = false;
-      counter.textContent = `🎆 ${fireworkCount}`;
+      counter.textContent = `Салют: ${fireworkCount}`;
       playFireworkSfx("launch");
     }
 
@@ -1771,12 +1822,33 @@
     function goToIndex(idx) {
       currentIndex = Math.max(0, Math.min(flatSteps.length - 1, idx));
       renderMain();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
 
     function jumpToChapter(chIdx) {
       const idx = flatSteps.findIndex((f) => f.chIdx === chIdx);
       if (idx >= 0) goToIndex(idx);
+    }
+
+    function createNextButton(text, colorClass, onClick) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `nb-btn ${colorClass}`;
+      const ui = typeof UI_ASSETS === "object" && UI_ASSETS ? UI_ASSETS : null;
+      if (ui && ui.nextBtnIcon) {
+        const icon = document.createElement("img");
+        icon.className = "next-btn-icon";
+        icon.src = safeSrc(ui.nextBtnIcon);
+        icon.alt = "";
+        icon.decoding = "sync";
+        icon.addEventListener("error", () => { icon.style.display = "none"; });
+        btn.appendChild(icon);
+      }
+      const label = document.createElement("span");
+      label.textContent = text;
+      btn.appendChild(label);
+      btn.addEventListener("click", onClick);
+      return btn;
     }
 
     function renderNav(activeChIdx) {
@@ -1801,6 +1873,7 @@
 
     function renderWaiting() {
       stopActiveVideo();
+      updateQuizBackground();
       document.getElementById("card-scrim").classList.remove("active");
       document.getElementById("chapter-nav").hidden = true;
       document.getElementById("progress-wrap").hidden = true;
@@ -1822,6 +1895,15 @@
         acceptBtn: "Открыть →",
         playBtn: "Позапускать салют",
         reopenBtn: "Открыть открытку →"
+      };
+
+      const enterCardNow = () => {
+        enteredCard = true;
+        waitingMinimized = false;
+        currentIndex = 0;
+        lastChapterId = "opening";
+        setSoundEnabled(true, true);
+        renderMain();
       };
 
       if (!waitingMinimized) {
@@ -1850,13 +1932,7 @@
         okBtn.type = "button";
         okBtn.className = "wait-btn primary";
         okBtn.textContent = ws.acceptBtn;
-        okBtn.addEventListener("click", () => {
-          enteredCard = true;
-          currentIndex = 0;
-          lastChapterId = "opening";
-          renderMain();
-          if (soundEnabled) playChapterVoice("opening", false);
-        });
+        okBtn.addEventListener("click", enterCardNow);
 
         row.appendChild(playBtn);
         row.appendChild(okBtn);
@@ -1868,14 +1944,7 @@
         openBtn.type = "button";
         openBtn.className = "wait-btn primary";
         openBtn.textContent = ws.reopenBtn;
-        openBtn.addEventListener("click", () => {
-          enteredCard = true;
-          waitingMinimized = false;
-          currentIndex = 0;
-          lastChapterId = "opening";
-          renderMain();
-          if (soundEnabled) playChapterVoice("opening", false);
-        });
+        openBtn.addEventListener("click", enterCardNow);
         dock.appendChild(openBtn);
       }
 
@@ -1899,18 +1968,14 @@
       return wrap;
     }
 
-    function makeCozyFallback(box, emoji, label) {
+    function makeCozyFallback(box, _unused, label) {
       box.innerHTML = "";
       box.classList.add("is-fallback");
       const st = document.createElement("div");
       st.className = "sticker-stage";
-      const em = document.createElement("div");
-      em.className = "sticker-emoji";
-      em.textContent = emoji || "✨";
       const cap = document.createElement("div");
       cap.className = "sticker-caption";
       cap.textContent = label;
-      st.appendChild(em);
       st.appendChild(cap);
       box.appendChild(st);
     }
@@ -1934,7 +1999,7 @@
         video.src = safeSrc(file);
         video.controls = true;
         video.playsInline = true;
-        video.preload = "none";
+        video.preload = "auto";
         video.muted = Boolean(step.mutedDefault);
         currentVideoEl = video;
 
@@ -1951,28 +2016,27 @@
 
         const syncDuck = () => {
           if (!soundEnabled || activeVoice) return;
-          if (!video.paused && !video.muted) fadeAudio(getActiveBgm(), 0.05, 220);
-          else fadeAudio(getActiveBgm(), NORMAL_VOL[currentBgmMode], 400);
+          if (!video.paused && !video.muted) fadeAudio(getActiveBgm(), 0.05, 140);
+          else fadeAudio(getActiveBgm(), NORMAL_VOL[currentBgmMode], 180);
         };
         video.addEventListener("play", syncDuck);
         video.addEventListener("pause", syncDuck);
         video.addEventListener("ended", syncDuck);
         video.addEventListener("volumechange", syncDuck);
-        video.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
+        video.addEventListener("error", () => makeCozyFallback(box, "", step.title));
         box.appendChild(video);
       };
 
       if (step.mediaType === "image") {
         if (!step.file) {
-          makeCozyFallback(box, step.fallbackEmoji, step.title);
+          makeCozyFallback(box, "", step.title);
         } else {
           box.classList.remove("is-fallback");
           const img = document.createElement("img");
-          img.loading = "lazy";
-          img.decoding = "async";
+          img.decoding = "sync";
           img.src = safeSrc(step.file);
           img.alt = step.title;
-          img.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
+          img.addEventListener("error", () => makeCozyFallback(box, "", step.title));
           box.appendChild(img);
         }
       } else if (step.mediaType === "gallery") {
@@ -1981,7 +2045,7 @@
           .filter((x) => Boolean(x.file));
 
         if (!validFiles.length) {
-          makeCozyFallback(box, step.fallbackEmoji, step.title);
+          makeCozyFallback(box, "", step.title);
         } else {
           const renderGalItem = (file) => {
             if (/\.(mp4|mov|webm)$/i.test(file)) {
@@ -1991,11 +2055,10 @@
             box.innerHTML = "";
             box.classList.remove("is-fallback");
             const img = document.createElement("img");
-            img.loading = "lazy";
-            img.decoding = "async";
+            img.decoding = "sync";
             img.src = safeSrc(file);
             img.alt = step.title;
-            img.addEventListener("error", () => makeCozyFallback(box, step.fallbackEmoji, step.title));
+            img.addEventListener("error", () => makeCozyFallback(box, "", step.title));
             box.appendChild(img);
           };
           renderGalItem(validFiles[0].file);
@@ -2018,12 +2081,12 @@
         }
       } else if (step.mediaType === "video") {
         if (!step.file) {
-          makeCozyFallback(box, step.fallbackEmoji, step.title);
+          makeCozyFallback(box, "", step.title);
         } else {
           attachVideo(step.file);
         }
       } else {
-        makeCozyFallback(box, step.sticker || "✨", step.stickerSub || step.title);
+        makeCozyFallback(box, "", step.stickerSub || step.title);
       }
 
       polaroid.appendChild(box);
@@ -2055,11 +2118,7 @@
       listenBtn.textContent = "▶ Послушать приветствие";
       listenBtn.addEventListener("click", () => playChapterVoice(chapter.voiceKey, true));
 
-      const nextBtn = document.createElement("button");
-      nextBtn.type = "button";
-      nextBtn.className = "nb-btn yellow";
-      nextBtn.textContent = "Дальше →";
-      nextBtn.addEventListener("click", () => goToIndex(1));
+      const nextBtn = createNextButton("Дальше →", "yellow", () => goToIndex(1));
 
       actions.appendChild(listenBtn);
       actions.appendChild(nextBtn);
@@ -2214,11 +2273,7 @@
         }
         goToIndex(currentIndex + 1);
       });
-      const nextBtn = document.createElement("button");
-      nextBtn.type = "button";
-      nextBtn.className = "nb-btn yellow";
-      nextBtn.textContent = "Дальше →";
-      nextBtn.addEventListener("click", () => goToIndex(currentIndex + 1));
+      const nextBtn = createNextButton("Дальше →", "yellow", () => goToIndex(currentIndex + 1));
 
       right.appendChild(skipBtn);
       right.appendChild(nextBtn);
@@ -2241,6 +2296,12 @@
 
       const card = document.createElement("section");
       card.className = "panel letter-card";
+      const ui = typeof UI_ASSETS === "object" && UI_ASSETS ? UI_ASSETS : null;
+      if (ui && ui.letterPaperBg) {
+        card.classList.add("has-paper-bg");
+        card.style.backgroundImage = `linear-gradient(rgba(255, 248, 231, 0.78), rgba(255, 248, 231, 0.84)), url("${safeSrc(ui.letterPaperBg)}")`;
+      }
+
       const h2 = document.createElement("h2");
       h2.textContent = LETTER_DATA.title;
       const sub = document.createElement("p");
@@ -2293,11 +2354,7 @@
       prevBtn.className = "nb-btn";
       prevBtn.textContent = "← Назад";
       prevBtn.addEventListener("click", () => goToIndex(currentIndex - 1));
-      const nextBtn = document.createElement("button");
-      nextBtn.type = "button";
-      nextBtn.className = "nb-btn mint";
-      nextBtn.textContent = "К ответам →";
-      nextBtn.addEventListener("click", () => goToIndex(currentIndex + 1));
+      const nextBtn = createNextButton("К ответам →", "mint", () => goToIndex(currentIndex + 1));
 
       actions.appendChild(prevBtn);
       actions.appendChild(nextBtn);
@@ -2453,8 +2510,9 @@
       if (step.type === "summary" || step.type === "hero") {
         cardBgMode = "sunrise";
       } else {
-        cardBgMode = step.skyMode || chapter.skyMode || (targetMode === "party" ? "festive" : "twilight");
+        cardBgMode = step.skyMode || chapter.skyMode || "twilight";
       }
+      updateQuizBackground();
 
       if (lastChapterId !== chapter.id) {
         const shouldAuto = lastChapterId !== null && soundEnabled && chapter.voiceKey;
@@ -2476,7 +2534,7 @@
     }
 
     // ======================================================
-    // 4. PRELOAD ASET + KUTIPAN CHAT + PIXEL ART COZY CANVAS
+    // 4. PRELOAD ASET + AUDIO (NO-DELAY) + PIXEL ART CANVAS
     // ======================================================
     const CHAT_LOADING_QUOTES = [
       "«Have a great day»",
@@ -2533,16 +2591,16 @@
 
       function drawPixelBg(now) {
         if (!active) return;
-        const party = currentBgmMode === "party";
-        pctx.fillStyle = party ? "#2D1E3E" : "#141A33";
+        const festive = cardBgMode === "festive";
+        pctx.fillStyle = festive ? "#2D1E3E" : "#141A33";
         pctx.fillRect(0, 0, pw, ph);
-        pctx.fillStyle = party ? "#462A5A" : "#1E2749";
+        pctx.fillStyle = festive ? "#462A5A" : "#1E2749";
         pctx.fillRect(0, Math.floor(ph * 0.35), pw, Math.floor(ph * 0.4));
 
         pxStars.forEach((st, i) => {
           const blink = Math.sin(now * 0.004 + st.p) > 0;
           if (!blink) return;
-          pctx.fillStyle = party
+          pctx.fillStyle = festive
             ? ["#FFD166", "#FF9EAA", "#72D6C9"][i % 3]
             : "#FFF6D6";
           pctx.fillRect(st.x, st.y, 1, 1);
@@ -2550,16 +2608,16 @@
 
         pctx.fillStyle = "#FFE9A8";
         pctx.fillRect(pw - 22, 10, 8, 8);
-        pctx.fillStyle = party ? "#2D1E3E" : "#141A33";
+        pctx.fillStyle = festive ? "#2D1E3E" : "#141A33";
         pctx.fillRect(pw - 18, 10, 4, 4);
 
         const groundY = Math.floor(ph * 0.74);
-        pctx.fillStyle = party ? "#3C3559" : "#283459";
+        pctx.fillStyle = festive ? "#3C3559" : "#283459";
         pctx.fillRect(0, groundY, pw, ph - groundY);
-        pctx.fillStyle = party ? "#615887" : "#445480";
+        pctx.fillStyle = festive ? "#615887" : "#445480";
         pctx.fillRect(0, groundY, pw, 2);
 
-        const treeColor = party ? "#2E6F65" : "#1F4F4A";
+        const treeColor = festive ? "#2E6F65" : "#1F4F4A";
         drawPixelTree(12, groundY - 1, 7, treeColor);
         drawPixelTree(24, groundY - 1, 5, treeColor);
         drawPixelTree(pw - 18, groundY - 1, 7, treeColor);
@@ -2580,7 +2638,7 @@
           if (f.y > ph) { f.y = -2; f.x = Math.random() * pw; }
           if (f.x < 0) f.x = pw;
           if (f.x > pw) f.x = 0;
-          pctx.fillStyle = party
+          pctx.fillStyle = festive
             ? ["#FFD166", "#FF9EAA", "#72D6C9", "#FFF8E7"][idx % 4]
             : "#EAF4FF";
           pctx.fillRect(Math.floor(f.x), Math.floor(f.y), 1, 1);
@@ -2598,13 +2656,14 @@
       const quoteTimer = setInterval(() => {
         qIdx = (qIdx + 1) % CHAT_LOADING_QUOTES.length;
         quoteEl.style.opacity = "0";
-        setTimeout(() => {
-          quoteEl.textContent = CHAT_LOADING_QUOTES[qIdx];
-          quoteEl.style.opacity = "1";
-        }, 250);
+        quoteEl.textContent = CHAT_LOADING_QUOTES[qIdx];
+        quoteEl.style.opacity = "1";
       }, 3000);
 
-      const urls = Object.values(MEDIA || {})
+      const audioUrls = [AUDIO_FILES.bgmCalm, AUDIO_FILES.bgmWilliams];
+      const uiUrls = typeof UI_ASSETS === "object" && UI_ASSETS ? Object.values(UI_ASSETS) : [];
+      const mediaUrls = Object.values(MEDIA || {});
+      const urls = [...audioUrls, ...uiUrls, ...mediaUrls]
         .filter((v) => typeof v === "string" && v.trim() !== "")
         .filter((v, i, arr) => arr.indexOf(v) === i);
 
@@ -2619,15 +2678,16 @@
         if (pxRaf) cancelAnimationFrame(pxRaf);
         window.removeEventListener("resize", resizePx);
         screen.classList.add("hidden");
-        setTimeout(() => screen.remove(), 500);
+        screen.remove();
       }
 
       function markDone() {
+        if (finished) return;
         done += 1;
         const pct = urls.length ? Math.round((done / urls.length) * 100) : 100;
         barFill.style.width = `${pct}%`;
         metaEl.textContent = `${pct}% · ${done} / ${urls.length}`;
-        if (done >= urls.length) setTimeout(closePreloader, 350);
+        if (done >= urls.length) closePreloader();
       }
 
       skipBtn.addEventListener("click", closePreloader);
@@ -2635,13 +2695,19 @@
       if (!urls.length) {
         barFill.style.width = "100%";
         metaEl.textContent = "100%";
-        setTimeout(closePreloader, 400);
+        closePreloader();
         return;
       }
 
       urls.forEach((file) => {
+        const isAudio = /\.(mp3|opus|ogg|wav|m4a)$/i.test(file);
         const isVideo = /\.(mp4|mov|webm)$/i.test(file);
-        if (isVideo) {
+        if (isAudio) {
+          fetch(safeSrc(file))
+            .then((r) => (r.ok ? r.blob() : null))
+            .catch(() => null)
+            .finally(markDone);
+        } else if (isVideo) {
           fetch(safeSrc(file))
             .then((r) => (r.ok ? r.blob() : null))
             .catch(() => null)
