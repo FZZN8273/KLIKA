@@ -1,213 +1,204 @@
-const http = require("http");
+// server.js — Backend Node.js untuk menerima & menyimpan jawaban Ksenia ke answers.json
+// Jalankan di server terpisah dari GitHub Pages (mis. Render, Railway, VPS, atau lokal saat testing)
 const fs = require("fs");
-const fsp = fs.promises;
 const path = require("path");
-const crypto = require("crypto");
+const express = require("express");
+const cors = require("cors");
 
+const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const ADMIN_KEY = process.env.ADMIN_KEY || "";
-const DATA_DIR = path.join(__dirname, "data");
-const DATA_FILE = path.join(DATA_DIR, "messages.json");
-const MAX_BODY_BYTES = 128 * 1024;
+const DATA_FILE = path.resolve(process.env.DATA_FILE || path.join(__dirname, "answers.json"));
+const ADMIN_KEY = (process.env.ADMIN_KEY || "").trim();
+const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || "*").trim();
 
-const defaultOrigins = [
-  "https://fzzn8273.github.io",
-  "http://localhost:3000",
-  "http://127.0.0.1:3000",
-  "http://localhost:5500",
-  "http://127.0.0.1:5500"
-];
-const extraOrigins = (process.env.ALLOWED_ORIGINS || "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
-const ALLOWED_ORIGINS = new Set([...defaultOrigins, ...extraOrigins]);
+// CORS: izinkan GitHub Pages kamu mengirim POST JSON ke server ini
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Izinkan curl / Postman / akses langsung tanpa Origin header
+    if (!origin || ALLOWED_ORIGIN === "*") return callback(null, true);
+    const allowedList = ALLOWED_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean);
+    if (allowedList.includes(origin)) return callback(null, true);
+    return callback(new Error("Origin tidak diizinkan oleh CORS: " + origin));
+  },
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "x-admin-key"]
+};
 
-let writeQueue = Promise.resolve();
+app.use(cors(corsOptions));
+app.use(express.json({ limit: "256kb" }));
 
-function setCorsHeaders(req, res) {
-  const origin = req.headers.origin;
-  res.setHeader("Vary", "Origin");
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-  }
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Admin-Key");
-}
-
-function sendJson(res, statusCode, payload, extraHeaders = {}) {
-  const body = JSON.stringify(payload, null, 2);
-  res.writeHead(statusCode, {
-    "Content-Type": "application/json; charset=utf-8",
-    ...extraHeaders
-  });
-  res.end(body);
-}
-
-function isAuthorized(req, urlObj) {
-  if (!ADMIN_KEY) return false;
-  const provided = req.headers["x-admin-key"] || urlObj.searchParams.get("key") || "";
-  const a = Buffer.from(String(provided), "utf8");
-  const b = Buffer.from(String(ADMIN_KEY), "utf8");
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
-
-function readJsonBody(req) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let totalBytes = 0;
-    let failed = false;
-
-    req.on("data", (chunk) => {
-      if (failed) return;
-      totalBytes += chunk.length;
-      if (totalBytes > MAX_BODY_BYTES) {
-        failed = true;
-        req.pause();
-        const err = new Error("Payload terlalu besar");
-        err.statusCode = 413;
-        reject(err);
-        return;
-      }
-      chunks.push(chunk);
-    });
-
-    req.on("end", () => {
-      if (failed) return;
-      try {
-        const raw = Buffer.concat(chunks).toString("utf8");
-        const parsed = raw ? JSON.parse(raw) : {};
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-          const err = new Error("Body harus berupa objek JSON");
-          err.statusCode = 400;
-          reject(err);
-          return;
-        }
-        resolve(parsed);
-      } catch {
-        const err = new Error("Format JSON tidak valid");
-        err.statusCode = 400;
-        reject(err);
-      }
-    });
-
-    req.on("error", (err) => {
-      if (!failed) reject(err);
-    });
-  });
-}
-
-async function loadRecords() {
+// Pastikan answers.json ada & valid
+function readStore() {
   try {
-    const raw = await fsp.readFile(DATA_FILE, "utf8");
+    if (!fs.existsSync(DATA_FILE)) {
+      return { updatedAt: null, submissions: [] };
+    }
+    const raw = fs.readFileSync(DATA_FILE, "utf8").trim();
+    if (!raw) return { updatedAt: null, submissions: [] };
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!parsed || !Array.isArray(parsed.submissions)) {
+      return { updatedAt: null, submissions: [] };
+    }
+    return parsed;
   } catch (err) {
-    if (err.code === "ENOENT") return [];
-    throw err;
+    console.error("[readStore] Gagal membaca answers.json:", err.message);
+    return { updatedAt: null, submissions: [] };
   }
 }
 
-function saveRecord(incoming) {
-  const task = writeQueue.then(async () => {
-    const records = await loadRecords();
-    const receivedAtServer = new Date().toISOString();
-    const sessionId =
-      typeof incoming.sessionId === "string" && incoming.sessionId.trim()
-        ? incoming.sessionId.trim().slice(0, 80)
-        : crypto.randomUUID();
+// Atomic write: tulis ke file sementara dulu lalu rename supaya file tidak corrupt
+function writeStore(store) {
+  const dir = path.dirname(DATA_FILE);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  const tmpFile = `${DATA_FILE}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2) + "\n", "utf8");
+  fs.renameSync(tmpFile, DATA_FILE);
+}
+
+function formatWib(isoDate) {
+  try {
+    return new Date(isoDate).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB";
+  } catch {
+    return isoDate;
+  }
+}
+
+// Middleware proteksi endpoint baca untuk kamu sendiri
+function requireAdmin(req, res, next) {
+  if (!ADMIN_KEY) {
+    return res.status(403).json({
+      ok: false,
+      error: "ADMIN_KEY belum diset di environment variable server."
+    });
+  }
+  const provided = (req.get("x-admin-key") || req.query.key || "").toString().trim();
+  if (provided !== ADMIN_KEY) {
+    return res.status(401).json({ ok: false, error: "Admin key salah atau kosong." });
+  }
+  return next();
+}
+
+// Health check (aman diakses publik, tidak menampilkan isi jawaban)
+app.get("/", (req, res) => {
+  const store = readStore();
+  res.json({
+    ok: true,
+    service: "ksenia-ny2027-api",
+    totalSubmissions: store.submissions.length,
+    updatedAt: store.updatedAt
+  });
+});
+
+app.get("/health", (req, res) => {
+  res.json({ ok: true, time: new Date().toISOString() });
+});
+
+// Endpoint utama untuk menerima payload dari message.js
+app.post("/api/messages", (req, res) => {
+  try {
+    const body = req.body;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return res.status(400).json({ ok: false, error: "Body JSON tidak valid." });
+    }
+
+    const sessionId = typeof body.sessionId === "string" ? body.sessionId.trim() : "";
+    if (!sessionId || sessionId.length > 120) {
+      return res.status(400).json({ ok: false, error: "sessionId wajib diisi." });
+    }
+
+    const nowIso = new Date().toISOString();
+    const store = readStore();
+    const existingIdx = store.submissions.findIndex((s) => s.sessionId === sessionId);
+    const prevCount = existingIdx >= 0 ? (store.submissions[existingIdx].submissionCount || 1) : 0;
 
     const record = {
       sessionId,
-      receivedAtServer,
-      updatedAtClient: typeof incoming.updatedAt === "string" ? incoming.updatedAt : null,
-      meta: incoming.meta && typeof incoming.meta === "object" && !Array.isArray(incoming.meta) ? incoming.meta : null,
-      kseniaMessage: typeof incoming.kseniaMessage === "string" ? incoming.kseniaMessage.slice(0, 4000) : "",
-      assets: incoming.assets && typeof incoming.assets === "object" ? incoming.assets : {},
-      whatif: incoming.whatif && typeof incoming.whatif === "object" ? incoming.whatif : {},
-      university: incoming.university && typeof incoming.university === "object" ? incoming.university : {},
-      summaryText: typeof incoming.summaryText === "string" ? incoming.summaryText.slice(0, 12000) : ""
+      serverReceivedAt: nowIso,
+      serverReceivedWib: formatWib(nowIso),
+      submissionCount: prevCount + 1,
+      updatedAt: typeof body.updatedAt === "string" ? body.updatedAt : nowIso,
+      meta: body.meta && typeof body.meta === "object" ? body.meta : null,
+      kseniaMessage: typeof body.kseniaMessage === "string" ? body.kseniaMessage : "",
+      assets: body.assets && typeof body.assets === "object" ? body.assets : {},
+      whatif: body.whatif && typeof body.whatif === "object" ? body.whatif : {},
+      university: body.university && typeof body.university === "object" ? body.university : {},
+      summaryText: typeof body.summaryText === "string" ? body.summaryText : ""
     };
 
-    const idx = records.findIndex((item) => item && item.sessionId === sessionId);
-    if (idx >= 0) records[idx] = record;
-    else records.push(record);
-
-    await fsp.mkdir(DATA_DIR, { recursive: true });
-    const tmpFile = `${DATA_FILE}.tmp`;
-    await fsp.writeFile(tmpFile, JSON.stringify(records, null, 2), "utf8");
-    await fsp.rename(tmpFile, DATA_FILE);
-
-    return record;
-  });
-
-  writeQueue = task.catch(() => {});
-  return task;
-}
-
-const server = http.createServer(async (req, res) => {
-  setCorsHeaders(req, res);
-  const urlObj = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-  const { pathname } = urlObj;
-
-  if (req.method === "OPTIONS") {
-    res.writeHead(204);
-    res.end();
-    return;
-  }
-
-  try {
-    if (req.method === "GET" && pathname === "/health") {
-      const records = await loadRecords();
-      sendJson(res, 200, { ok: true, total: records.length });
-      return;
+    if (existingIdx >= 0) {
+      store.submissions[existingIdx] = record;
+    } else {
+      store.submissions.push(record);
     }
+    store.updatedAt = nowIso;
 
-    if (req.method === "POST" && pathname === "/api/messages") {
-      const payload = await readJsonBody(req);
-      const saved = await saveRecord(payload);
-      sendJson(res, 200, {
-        ok: true,
-        sessionId: saved.sessionId,
-        savedAt: saved.receivedAtServer
-      });
-      return;
+    writeStore(store);
+
+    console.log("\n=== JAWABAN BARU MASUK ===");
+    console.log(`Waktu   : ${record.serverReceivedWib}`);
+    console.log(`Session : ${record.sessionId} (kiriman ke-${record.submissionCount})`);
+    if (record.summaryText) {
+      console.log(record.summaryText);
     }
+    console.log("==========================\n");
 
-    if (req.method === "GET" && pathname === "/api/messages") {
-      if (!isAuthorized(req, urlObj)) {
-        sendJson(res, 401, { ok: false, error: "Unauthorized" });
-        return;
-      }
-      const records = await loadRecords();
-      sendJson(res, 200, { ok: true, total: records.length, data: records });
-      return;
-    }
-
-    if (req.method === "GET" && pathname === "/api/export") {
-      if (!isAuthorized(req, urlObj)) {
-        sendJson(res, 401, { ok: false, error: "Unauthorized" });
-        return;
-      }
-      const records = await loadRecords();
-      sendJson(res, 200, records, {
-        "Content-Disposition": 'attachment; filename="messages.json"'
-      });
-      return;
-    }
-
-    sendJson(res, 404, { ok: false, error: "Not found" });
+    return res.status(200).json({
+      ok: true,
+      savedAt: nowIso,
+      sessionId: record.sessionId
+    });
   } catch (err) {
-    const status = err.statusCode || 500;
-    sendJson(res, status, { ok: false, error: status === 500 ? "Server error" : err.message });
-    if (status === 413) res.on("finish", () => req.destroy());
+    console.error("[POST /api/messages] Error:", err);
+    return res.status(500).json({ ok: false, error: "Gagal menyimpan jawaban." });
   }
 });
 
-server.listen(PORT, () => {
+// Baca semua jawaban (JSON) — wajib pakai ADMIN_KEY
+app.get("/api/messages", requireAdmin, (req, res) => {
+  const store = readStore();
+  res.json({ ok: true, ...store });
+});
+
+// Baca jawaban terbaru dalam format teks rapi — wajib pakai ADMIN_KEY
+app.get("/api/messages/latest", requireAdmin, (req, res) => {
+  const store = readStore();
+  if (!store.submissions.length) {
+    return res.type("text/plain; charset=utf-8").send("Belum ada jawaban masuk.");
+  }
+  const latest = store.submissions[store.submissions.length - 1];
+  const header = [
+    `Diterima: ${latest.serverReceivedWib}`,
+    `Session : ${latest.sessionId} (kiriman ke-${latest.submissionCount})`,
+    "----------------------------------------",
+    ""
+  ].join("\n");
+  return res.type("text/plain; charset=utf-8").send(header + (latest.summaryText || JSON.stringify(latest, null, 2)));
+});
+
+// Handler error JSON rusak / CORS
+app.use((err, req, res, next) => {
+  if (err && err.type === "entity.parse.failed") {
+    return res.status(400).json({ ok: false, error: "Format JSON tidak valid." });
+  }
+  if (err && err.message && err.message.includes("CORS")) {
+    return res.status(403).json({ ok: false, error: err.message });
+  }
+  console.error("[server error]", err);
+  return res.status(500).json({ ok: false, error: "Internal server error." });
+});
+
+// Pastikan file answers.json ada saat server start
+if (!fs.existsSync(DATA_FILE)) {
+  writeStore({ updatedAt: null, submissions: [] });
+}
+
+app.listen(PORT, () => {
   console.log(`Server berjalan di port ${PORT}`);
+  console.log(`Data disimpan di: ${DATA_FILE}`);
   if (!ADMIN_KEY) {
-    console.warn("PERINGATAN: ADMIN_KEY belum diset. Endpoint /api/messages (GET) dan /api/export terkunci.");
+    console.warn("PERINGATAN: ADMIN_KEY belum diset. Endpoint GET /api/messages dikunci (403) demi keamanan.");
+  }
+  if (ALLOWED_ORIGIN === "*") {
+    console.warn("CATATAN: ALLOWED_ORIGIN masih '*' (cocok untuk testing; nanti isi URL GitHub Pages kamu).");
   }
 });
