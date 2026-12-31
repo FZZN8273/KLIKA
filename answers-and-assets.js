@@ -42,8 +42,8 @@ const MEDIA = {
   room_2010: "IMG-20261230-WA9877.jpg",
   room_2010_alt: "IMG-20261230-WA9508.jpg",
   slide_safe: "Screenshot_20261231-100748.jpg",
-  papez_formula: "WA_1798688045131.jpeg",
-  papez_formula_2: "IMG_20261231_103543_776.jpg",
+  papez_formula: "WA_1798688045131.jpeg", // pastikan file ini ada di repo (atau ganti ke IMG_20261231_103543_776.jpg)
+  // papez_formula_2: "IMG_20261231_103543_776.jpg", // cadangan lama (tidak dipakai di kartu 1 foto)
   cracked_ice: "IMG_20261231_022527_933.jpg",
   trip_grid_new: "Screenshot_20261231-104016.jpg",
   mem_first_card: "Screenshot_20261231-103911.jpg",
@@ -58,7 +58,8 @@ const MEDIA = {
   uni_advice_2: "Screenshot_20261231-100948.jpg",
   uni_nerd_talk_1: "IMG-20261231-WA4480.jpg",
   uni_nerd_talk_2: "IMG-20261230-WA0038.jpg",
-  uni_nerd_talk_3: "Screenshot_20261231-101516_2.jpg"
+  uni_nerd_talk_3: "Screenshot_20261231-101516_2.jpg",
+  slovar_2026: "014580.jpg"
 };
 
 const KSENIA_MESSAGES = [
@@ -363,9 +364,8 @@ const CHAPTERS = [
         type: "card",
         section: "assets",
         id: "papez_formula",
-        mediaType: "gallery",
-        files: [MEDIA.papez_formula, MEDIA.papez_formula_2],
-        fileLabels: ["Кадр 1", "Кадр 2"],
+        mediaType: "image",
+        file: MEDIA.papez_formula,
         fallbackEmoji: "",
         bgmMode: "williams",
         skyMode: "festive",
@@ -383,9 +383,9 @@ const CHAPTERS = [
         type: "card",
         section: "whatif",
         id: "mem_inside_jokes",
-        mediaType: "sticker",
-        sticker: "",
-        stickerSub: "Наш словарик 2026",
+        mediaType: "image",
+        file: MEDIA.slovar_2026,
+        fallbackEmoji: "",
         bgmMode: "williams",
         skyMode: "festive",
         title: "Наш 2026-й",
