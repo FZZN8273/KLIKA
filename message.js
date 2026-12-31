@@ -182,11 +182,15 @@ async function sendAnswersToServer() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.ok === false) {
-      return { ok: false, error: data.error || `HTTP ${res.status}` };
+      const reason = data.error || `HTTP ${res.status}`;
+      console.warn("[sendAnswersToServer] Gagal:", reason);
+      return { ok: false, error: reason };
     }
     return { ok: true, savedAt: data.savedAt || null };
   } catch (err) {
-    return { ok: false, error: err.name === "AbortError" ? "Timeout" : "Network error" };
+    const reason = err.name === "AbortError" ? "Timeout" : (err.message || "Network error");
+    console.warn("[sendAnswersToServer] Error:", reason);
+    return { ok: false, error: reason };
   } finally {
     clearTimeout(timeout);
   }
